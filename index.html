@@ -1,29 +1,189 @@
+
 <!DOCTYPE html>
-<html lang="he" dir="rtl">
+<html lang="fr">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#172d43">
-  <title>סידור תפילה</title>
-  <link rel="manifest" href="./manifest.webmanifest">
-  <link rel="stylesheet" href="./style.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#172d43">
+<title>Mon Siddour</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f7f5ef;color:#202b38;font-family:Arial,sans-serif}
+header{background:#172d43;color:white;text-align:center;padding:22px;font-size:23px;font-weight:bold}
+main{max-width:760px;margin:18px auto;padding:0 12px}
+nav{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:16px}
+button{border:1px solid #ddd;background:white;color:#263648;border-radius:12px;padding:13px;font-size:16px;font-weight:bold}
+button.active{background:#172d43;color:white}
+.card{background:white;border-radius:16px;padding:19px;margin-bottom:14px;box-shadow:0 3px 15px #0000000c}
+h1{text-align:center;color:#172d43;font-size:25px}
+h2{color:#9b7b43;font-size:20px}
+.time{display:flex;justify-content:space-between;padding:11px 0;border-bottom:1px solid #eee}
+.time strong{color:#172d43}
+.note{color:#777;font-size:13px;line-height:1.6}
+.action{background:#172d43;color:white;border:0;width:100%;margin-top:8px}
+.prayers{direction:rtl}
+.prayer-nav{grid-template-columns:repeat(4,1fr)}
+.prayer-nav button{font-size:16px;padding:13px 3px}
+.prayer-text{font-family:"Times New Roman",serif;font-size:23px;line-height:2;white-space:pre-line;text-align:justify}
+.prayers h2{border-bottom:1px solid #eee;padding-bottom:8px;margin-top:28px}
+[hidden]{display:none!important}
+</style>
 </head>
 <body>
-  <header class="topbar">
-    <div class="brand">✡ סידור תפילה</div>
-  </header>
+<header>✡ Mon Siddour</header>
+<main>
+<nav>
+<button class="active" id="homeTab" onclick="page('home')">Accueil</button>
+<button id="prayerTab" onclick="page('prayers')">Prières</button>
+</nav>
 
-  <main>
-    <nav class="prayer-nav" aria-label="תפילות">
-      <button class="prayer-tab active" data-prayer="shacharit">שחרית</button>
-      <button class="prayer-tab" data-prayer="mincha">מנחה</button>
-      <button class="prayer-tab" data-prayer="arvit">ערבית</button>
-      <button class="prayer-tab" data-prayer="tehilim">תהילים</button>
-    </nav>
+<section id="home">
+<div class="card" style="text-align:center">
+<h1>Horaires juifs</h1>
+<p id="status">Recherche de votre position GPS…</p>
+<button class="action" onclick="locate()">Actualiser ma position</button>
+</div>
+<div class="card">
+<h2>זמני היום — Horaires du jour</h2>
+<div id="times">Chargement des horaires…</div>
+</div>
+<div class="card">
+<h2>שבת — Chabbat</h2>
+<div id="shabbat">Chargement…</div>
+</div>
+<div class="card">
+<h2>Rappels</h2>
+<p class="note">Les notifications sur iPhone ne sont pas garanties lorsque l'application est fermée.</p>
+<button class="action" onclick="reminders()">Activer les notifications</button>
+</div>
+<p class="note" style="text-align:center">Horaires calculés avec Hebcal.</p>
+</section>
 
-    <section id="prayer-content" class="prayer-content" aria-live="polite"></section>
-  </main>
+<section id="prayers" hidden class="prayers">
+<nav class="prayer-nav">
+<button class="active" onclick="showPrayer('shacharit',this)">שחרית</button>
+<button onclick="showPrayer('mincha',this)">מנחה</button>
+<button onclick="showPrayer('arvit',this)">ערבית</button>
+<button onclick="showPrayer('tehilim',this)">תהילים</button>
+</nav>
+<div class="card" id="prayerContent"></div>
+</section>
+</main>
 
-  <script src="./app.js"></script>
+<script>
+const prayers={
+shacharit:{
+title:"תפילת שחרית",
+sections:[
+["מודה אני",`מוֹדֶה אֲנִי לְפָנֶיךָ מֶלֶךְ חַי וְקַיָּם,
+שֶׁהֶחֱזַרְתָּ בִּי נִשְׁמָתִי בְּחֶמְלָה,
+רַבָּה אֱמוּנָתֶךָ.`],
+["ברכות השחר",`בָּרוּךְ אַתָּה יְיָ אֱלֹהֵינוּ מֶלֶךְ הָעוֹלָם,
+אֲשֶׁר נָתַן לַשֶּׂכְוִי בִינָה לְהַבְחִין בֵּין יוֹם וּבֵין לָיְלָה.`],
+["קריאת שמע",`שְׁמַע יִשְׂרָאֵל יְיָ אֱלֹהֵינוּ יְיָ אֶחָד.
+
+בָּרוּךְ שֵׁם כְּבוֹד מַלְכוּתוֹ לְעוֹלָם וָעֶד.
+
+וְאָהַבְתָּ אֵת יְיָ אֱלֹהֶיךָ
+בְּכָל לְבָבְךָ וּבְכָל נַפְשְׁךָ וּבְכָל מְאֹדֶךָ.`]
+]},
+mincha:{
+title:"תפילת מנחה",
+sections:[
+["אשרי",`אַשְׁרֵי יוֹשְׁבֵי בֵיתֶךָ
+עוֹד יְהַלְלוּךָ סֶּלָה.
+
+אַשְׁרֵי הָעָם שֶׁכָּכָה לּוֹ
+אַשְׁרֵי הָעָם שֶׁיְיָ אֱלֹהָיו.`],
+["קריאת שמע",`שְׁמַע יִשְׂרָאֵל יְיָ אֱלֹהֵינוּ יְיָ אֶחָד.
+
+בָּרוּךְ שֵׁם כְּבוֹד מַלְכוּתוֹ לְעוֹלָם וָעֶד.`]
+]},
+arvit:{
+title:"תפילת ערבית",
+sections:[
+["קריאת שמע",`שְׁמַע יִשְׂרָאֵל יְיָ אֱלֹהֵינוּ יְיָ אֶחָד.
+
+בָּרוּךְ שֵׁם כְּבוֹד מַלְכוּתוֹ לְעוֹלָם וָעֶד.
+
+וְאָהַבְתָּ אֵת יְיָ אֱלֹהֶיךָ
+בְּכָל לְבָבְךָ וּבְכָל נַפְשְׁךָ וּבְכָל מְאֹדֶךָ.`]
+]},
+tehilim:{
+title:"תהילים",
+sections:[
+["תהילים פרק א׳",`אַשְׁרֵי הָאִישׁ אֲשֶׁר לֹא הָלַךְ
+בַּעֲצַת רְשָׁעִים
+וּבְדֶרֶךְ חַטָּאִים לֹא עָמָד
+וּבְמוֹשַׁב לֵצִים לֹא יָשָׁב.
+
+כִּי אִם בְּתוֹרַת יְיָ חֶפְצוֹ
+וּבְתוֹרָתוֹ יֶהְגֶּה יוֹמָם וָלָיְלָה.`]
+]}
+};
+
+function page(which){
+document.getElementById("home").hidden=which!=="home";
+document.getElementById("prayers").hidden=which!=="prayers";
+document.getElementById("homeTab").classList.toggle("active",which==="home");
+document.getElementById("prayerTab").classList.toggle("active",which==="prayers");
+window.scrollTo(0,0);
+}
+function showPrayer(key,button){
+const p=prayers[key];
+document.getElementById("prayerContent").innerHTML=
+"<h1>"+p.title+"</h1>"+p.sections.map(s=>"<h2>"+s[0]+"</h2><div class='prayer-text'>"+s[1]+"</div>").join("");
+document.querySelectorAll(".prayer-nav button").forEach(b=>b.classList.remove("active"));
+button.classList.add("active");
+}
+showPrayer("shacharit",document.querySelector(".prayer-nav button"));
+
+function time(v){
+if(!v)return"—";
+return new Intl.DateTimeFormat("fr-FR",{hour:"2-digit",minute:"2-digit",timeZone:"Europe/Paris"}).format(new Date(v));
+}
+const labels={
+alotHaShachar:"Aube",
+misheyakir:"Talit et téfilines",
+sunrise:"Lever du soleil",
+sofZmanShma:"Fin du Chéma",
+sofZmanTfilla:"Fin de la prière du matin",
+chatzot:"Midi solaire",
+minchaGedola:"Min'ha Guedola",
+minchaKetana:"Min'ha Ketana",
+plagHaMincha:"Plag HaMin'ha",
+sunset:"Coucher du soleil",
+tzeit7083deg:"Sortie des étoiles"
+};
+function locate(){
+if(!navigator.geolocation){document.getElementById("status").textContent="GPS indisponible.";return;}
+document.getElementById("status").textContent="Recherche de votre position GPS…";
+navigator.geolocation.getCurrentPosition(async pos=>{
+const lat=pos.coords.latitude,lon=pos.coords.longitude;
+document.getElementById("status").textContent="Position GPS trouvée.";
+try{
+const q=new URLSearchParams({cfg:"json",latitude:lat,longitude:lon,tzid:"Europe/Paris"});
+const r=await fetch("https://www.hebcal.com/zmanim?"+q);
+if(!r.ok)throw Error();
+const d=await r.json(),t=d.times||{};
+document.getElementById("times").innerHTML=Object.keys(labels).filter(k=>t[k]).map(k=>"<div class='time'><span>"+labels[k]+"</span><strong>"+time(t[k])+"</strong></div>").join("");
+localStorage.setItem("siddourTimes",JSON.stringify(t));
+const s=await fetch("https://www.hebcal.com/shabbat?"+new URLSearchParams({cfg:"json",latitude:lat,longitude:lon,tzid:"Europe/Paris",M:"on",b:"18"}));
+const sd=await s.json(),items=sd.items||[];
+const c=items.find(x=>x.category==="candles"),h=items.find(x=>x.category==="havdalah");
+document.getElementById("shabbat").innerHTML=
+"<div class='time'><span>Entrée de Chabbat</span><strong>"+(c?time(c.date):"—")+"</strong></div>"+
+"<div class='time'><span>Sortie de Chabbat</span><strong>"+(h?time(h.date):"—")+"</strong></div>";
+}catch(e){
+document.getElementById("status").textContent="Erreur de chargement des horaires. Réessayez.";
+}
+},()=>{document.getElementById("status").textContent="Autorisez la géolocalisation dans Safari.";});
+}
+function reminders(){
+if(!("Notification"in window)){alert("Notifications non disponibles.");return;}
+Notification.requestPermission().then(p=>alert(p==="granted"?"Autorisation accordée. Les alertes ne sont pas garanties si l'application est fermée.":"Autorisation refusée."));
+}
+locate();
+</script>
 </body>
 </html>
