@@ -250,12 +250,12 @@ const prayerCollections = {
 
 async function fetchSefariaText(ref){
   const encoded = encodeURIComponent(ref).replace(/%2C/gi, ",");
+  const flatten = value => Array.isArray(value) ? value.map(flatten).filter(Boolean).join("\\n") : String(value || "");
   const legacyUrl = "https://www.sefaria.org/api/texts/" + encoded + "?context=0&pad=0";
   const legacyResponse = await fetch(legacyUrl, {headers:{"Accept":"application/json"}});
   if(legacyResponse.ok){
     const legacy = await legacyResponse.json();
     const hebrew = legacy.he || legacy.hebrew;
-    const flatten = value => Array.isArray(value) ? value.map(flatten).filter(Boolean).join("\\n") : String(value || "");
     const text = flatten(hebrew).trim();
     if(text) return text;
   }
