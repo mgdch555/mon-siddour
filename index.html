@@ -110,7 +110,7 @@ h3{color:#9b7b43;font-size:18px}
 .guide-step summary::-webkit-details-marker{display:none}
 .guide-step summary:after{content:'＋';margin-right:auto;color:#9b7b43;font-size:20px}
 .guide-step[open] summary:after{content:'−'}
-.guide-step-he{font-family:"Times New Roman",serif;font-size:21px;font-weight:bold;direction:rtl}
+.guide-step-he{font-family:"Times New Roman",serif;font-size:21px;font-weight:bold;direction:rtl;display:block;text-align:right}.guide-step-fr{display:block;text-align:right;margin-top:3px}.prayer-section-text{padding:18px 16px 22px;border-top:1px solid #eee;font-size:27px;line-height:2.15;white-space:pre-wrap;text-align:right;direction:rtl;color:#172d43;font-family:"Times New Roman",serif}
 .guide-step-fr{font-size:13px;color:#77808a;margin-top:3px}
 .guide-step-note{padding:0 15px 15px 52px;font-size:14px;line-height:1.6;color:#596575}
 #psalmText{margin-top:14px}
@@ -250,14 +250,21 @@ const prayerCollections = {
 
 async function fetchSefariaText(ref){
   const url = "https://www.sefaria.org/api/v3/texts/" +
-    encodeURIComponent(ref) + "?version=hebrew&return_format=text_only";
-  const response = await fetch(url);
+    encodeURIComponent(ref) + "?version=hebrew&return_format=text_only&fill_in_missing_segments=1";
+  const response = await fetch(url, {headers: {"Accept":"application/json"}});
   if(!response.ok) throw new Error("Sefaria HTTP " + response.status);
   const data = await response.json();
-  const version = (data.versions || []).find(v => v.language === "he") || (data.versions || [])[0];
-  if(!version || !version.text) throw new Error("Texte hébreu indisponible");
-  const flatten = value => Array.isArray(value) ? value.map(flatten).join("\n") : String(value || "");
-  return flatten(version.text).trim();
+  const versions = Array.isArray(data.versions) ? data.versions : [];
+  const version = versions.find(v => (v.language || "").toLowerCase().startsWith("he")) || versions[0];
+  const raw = version && version.text ? version.text : data.text;
+  const flatten = value => {
+    if(Array.isArray(value)) return value.map(flatten).filter(Boolean).join("\n");
+    if(value && typeof value === "object") return Object.values(value).map(flatten).filter(Boolean).join("\n");
+    return String(value || "");
+  };
+  const result = flatten(raw).trim();
+  if(!result) throw new Error("Aucun texte hébreu disponible pour cette référence");
+  return result;
 }
 
 function escapeHtml(value){
@@ -272,12 +279,12 @@ async function showPrayer(name){
   const collection = prayerCollections[name];
   if(!collection) return;
   let html = '<div class="prayer-heading"><p class="eyebrow">סדר התפילה</p><h2>' + collection.title + '</h2><p class="note">' + collection.intro + '</p></div>';
-  html += '<div class="guide-intro">Les textes hébreux sont chargés directement depuis la bibliothèque Sefaria. Ouvre chaque partie pour afficher la prière. Cette version rassemble les offices ordinaires ; les variantes de Chabbat, fêtes et jours particuliers ne sont pas encore incluses.</div>';
+  html += '<div class="guide-intro">Les textes hébreux sont chargés directement depuis la bibliothèque Sefaria. Ouvre une partie pour afficher le texte hébreu intégral disponible. Les textes sont chargés depuis Sefaria ; les passages non disponibles dans leur bibliothèque sont signalés clairement.</div>';
   html += '<div class="reading-list">';
   collection.sections.forEach((section,i) => {
     html += '<details class="guide-step" ontoggle="loadPrayerSection(this)"><summary><span class="reading-number">' + (i+1) + '</span><span style="flex:1"><span class="guide-step-he">' + section[0] + '</span><span class="guide-step-fr">' + section[1] + '</span></span></summary><div class="prayer-section-text prayer-text" data-ref="' + escapeHtml(section[2]) + '">Ouvre cette rubrique pour charger le texte hébreu.</div></details>';
   });
-  html += '</div><p class="note" style="margin-top:14px">Textes : Siddur Edot HaMizrach, bibliothèque Sefaria. La tradition Edot HaMizrach est séfarade/orientale ; elle peut présenter des différences avec certains usages tunisiens.</p>';
+  html += '</div><p class="note" style="margin-top:14px">Source : Siddur Edot HaMizrach, bibliothèque Sefaria. Certains passages peuvent varier selon les coutumes locales.</p>';
   box.innerHTML = html;
 }
 
