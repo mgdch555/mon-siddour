@@ -250,22 +250,19 @@ const prayerCollections = {
 
 async function fetchSefariaText(ref){
   const encoded = encodeURIComponent(ref).replace(/%2C/gi, ",");
-  const flatten = value => Array.isArray(value) ? value.map(flatten).filter(Boolean).join("\\n") : String(value || "");
-  const legacyUrl = "https://www.sefaria.org/api/texts/" + encoded + "?context=0&pad=0";
-  const legacyResponse = await fetch(legacyUrl, {headers:{"Accept":"application/json"}});
-  if(legacyResponse.ok){
-    const legacy = await legacyResponse.json();
-    const hebrew = legacy.he || legacy.hebrew;
-    const rawText = flatten(hebrew).trim();
-    if(rawText) return cleanPrayerMarkup(rawText);
-  }
-  const url = "https://www.sefaria.org/api/v3/texts/" + encoded + "?version=he&return_format=text_only";
+  const url = "https://www.sefaria.org/api/v3/texts/" + encoded +
+    "?version=hebrew&return_format=text_only&fill_in_missing_segments=1";
   const response = await fetch(url, {headers:{"Accept":"application/json"}});
   if(!response.ok) throw new Error("Sefaria HTTP " + response.status);
   const data = await response.json();
   const versions = Array.isArray(data.versions) ? data.versions : [];
   const version = versions.find(v => (v.language || "").toLowerCase().startsWith("he")) || versions[0];
   const raw = version && version.text != null ? version.text : data.text;
+  const flatten = value => {
+    if(Array.isArray(value)) return value.map(flatten).filter(Boolean).join("\n");
+    if(value && typeof value === "object") return Object.values(value).map(flatten).filter(Boolean).join("\n");
+    return String(value || "");
+  };
   const result = flatten(raw).trim();
   if(!result) throw new Error("Aucun texte hébreu trouvé pour : " + ref);
   return cleanPrayerMarkup(result);
