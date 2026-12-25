@@ -274,23 +274,25 @@ async function fetchSefariaText(ref){
 function cleanPrayerMarkup(value){
   let source = String(value || "");
   source = source.replace(/\\\\n/g, "\n").replace(/\\n/g, "\n");
-  source = source.replace(/&lt;/gi, "<").replace(/&gt;/gi, ">").replace(/&amp;/gi, "&");
+  for(let i=0;i<4;i++){
+    source = source
+      .replace(/&lt;/gi, "<")
+      .replace(/&gt;/gi, ">")
+      .replace(/&amp;/gi, "&")
+      .replace(/&#x?0*3c;/gi, "<")
+      .replace(/&#x?0*3e;/gi, ">");
+  }
   source = source
     .replace(/<br\\s*\\/?\\s*>/gi, "\n")
-    .replace(/<\\/(p|div|li|h[1-6])\\s*>/gi, "\n")
-    .replace(/<\\/?(?:big|small|b|i|strong|em|p|div|span|li|sup|sub)[^>]*>/gi, "")
-    .replace(/\\/?(?:big|small|b|i|strong|em|p|div|span|li|sup|sub)>/gi, "")
-    .replace(/<[^>]*>/g, "");
-  const decoder = document.createElement("textarea");
-  for(let i=0;i<3;i++){
-    decoder.innerHTML = source;
-    const decoded = decoder.value;
-    if(decoded === source) break;
-    source = decoded.replace(/<\\/?(?:big|small|b|i|strong|em|p|div|span|li|sup|sub)[^>]*>/gi, "");
-  }
+    .replace(/<\\/(?:p|div|li|h[1-6])\\s*>/gi, "\n")
+    .replace(/<\\/?(?:big|small|b|i|strong|em|p|div|span|li|sup|sub|a|html|body)[^>]*>/gi, "")
+    .replace(/(?:^|[<\\s])\\/?(?:big|small|b|i|strong|em|p|div|span|li|sup|sub|a)(?:\\s*\\/?\\s*>|\\s*\\/?)(?=\\s|[\\n\\u0590-\\u05ff]|$)/gim, " ")
+    .replace(/<[^>]*>/g, " ")
+    .replace(/(?:^|\\s)[a-z]{1,8}\\s*>\\s*\\/?\\s*(?=[<\\s\\u0590-\\u05ff])/gim, " ");
   return source
     .replace(/\\u00a0/g, " ")
-    .replace(/[ \\t]+\\n/g, "\n")
+    .replace(/[ \\t]+/g, " ")
+    .replace(/ *\\n */g, "\n")
     .replace(/\\n{3,}/g, "\n\n")
     .trim();
 }
