@@ -25,6 +25,25 @@ h2{color:var(--ink);font-size:20px;margin:0 0 8px}
 h3{color:var(--gold);font-size:17px}
 .time{display:flex;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid #f0eee9}
 .time strong{color:var(--ink);white-space:nowrap}
+.zmanim-wrap{display:grid;gap:18px;margin-top:16px}
+.next-zman{background:linear-gradient(135deg,#4052b0,#172451);color:#fff;border-radius:22px;padding:20px;box-shadow:0 12px 24px #172d4320;display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
+.next-zman-label{font-size:14px;opacity:.88;margin-bottom:8px}
+.next-zman-name{font-size:22px;font-weight:750}
+.next-zman-time{text-align:right;font-size:34px;font-weight:800;line-height:1}
+.next-zman-count{font-size:12px;opacity:.85;margin-top:7px;text-align:right}
+.zman-group-title{font-size:15px;font-weight:750;color:#78839e;margin:0 0 9px;display:flex;align-items:center;gap:8px}
+.zman-group{background:#f1f3f8;border-radius:20px;padding:4px 15px}
+.zman-row{display:flex;align-items:center;gap:12px;padding:14px 0;border-bottom:1px solid #dfe3ed}
+.zman-row:last-child{border-bottom:0}
+.zman-dot{width:9px;height:9px;flex:0 0 9px;border-radius:50%;background:#aebbe9}
+.zman-copy{flex:1;min-width:0}
+.zman-name{font-size:16px;font-weight:650;color:#77829e}
+.zman-detail{font-size:13px;color:#8993aa;margin-top:3px;line-height:1.35}
+.zman-time{font-size:18px;font-weight:750;color:#77829e;white-space:nowrap}
+.zman-row.is-next{background:#e8ecfb;margin:0 -8px;padding:14px 8px;border-radius:14px}
+.zman-row.is-next .zman-name,.zman-row.is-next .zman-time{color:#172d63}
+.zman-row.is-next .zman-dot{background:#304fc5}
+.zman-empty{color:var(--muted);font-size:13px;padding:12px 0}
 .note{color:var(--muted);font-size:13px;line-height:1.55}
 .action{background:var(--ink);color:white;border:0;width:100%;margin-top:8px;padding:14px;border-radius:12px;font-weight:650}
 .prayer-nav{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:16px}
@@ -330,26 +349,45 @@ function formatTime(value){
 }
 
 function displayTimes(times){
-  const labels=[
-    ["Lever du soleil","sunrise"],
-    ["Fin du Chéma"," sofZmanShma"],
-    ["Fin de la prière du matin","sofZmanTfilla"],
-    ["Midi solaire","chatzot"],
-    ["Min'ha Guedola","minchaGedola"],
-    ["Min'ha Ketana","minchaKetana"],
-    ["Plag HaMin'ha","plagHaMincha"],
-    ["Coucher du soleil","sunset"],
-    ["Sortie des étoiles","tzeit7083deg"]
+  const groups=[
+    {title:"☀️  Le matin",items:[
+      ["Alot hacha'har","Aube","alotHaShachar"],
+      ["Téfilines","Michéyakir · moment conseillé","misheyakir"],
+      ["Nets ha'hama","Lever du soleil","sunrise"],
+      ["Fin du Chéma","Selon le Maguen Avraham","sofZmanShmaMGA"],
+      ["Fin du Chéma","Selon le Gra","sofZmanShma"],
+      ["Fin de la Tefila","Selon le Maguen Avraham","sofZmanTfillaMGA"],
+      ["Fin de la Tefila","Selon le Gra","sofZmanTfilla"]
+    ]},
+    {title:"☀️  L'après-midi",items:[
+      ["'Hatsot","Milieu du jour","chatzot"],
+      ["Min'ha guedola","Début de la plage de Min'ha","minchaGedola"],
+      ["Min'ha ketana","Moment idéal pour Min'ha","minchaKetana"],
+      ["Plag hamin'ha","Selon certaines coutumes, le plus tôt pour Arvit","plagHaMincha"]
+    ]},
+    {title:"☾  Le soir",items:[
+      ["Chkiya","Coucher du soleil","sunset"],
+      ["Tset hakokhavim","Sortie des étoiles","tzeit7083deg"],
+      ["Rabénou Tam","Fin de la nuit selon Rabénou Tam","tzeit72min"]
+    ]}
   ];
-
-  let html="";
-  labels.forEach(([label,key])=>{
-    if(times[key]){
-      html+='<div class="time"><span>'+label+
-      '</span><strong>'+formatTime(times[key])+'</strong></div>';
-    }
+  const entries=groups.flatMap(group=>group.items.map(item=>({group:group.title,name:item[0],detail:item[1],value:times[item[2]],key:item[2]}))).filter(item=>item.value);
+  const now=Date.now();
+  const upcoming=entries.filter(item=>new Date(item.value).getTime()>=now).sort((a,b)=>new Date(a.value)-new Date(b.value))[0];
+  const nextHtml=upcoming?'<div class="next-zman"><div><div class="next-zman-label">Prochain horaire</div><div class="next-zman-name">'+upcoming.name+'</div></div><div><div class="next-zman-time">'+formatTime(upcoming.value)+'</div><div class="next-zman-count">Aujourd’hui</div></div></div>':'';
+  let html='<div class="zmanim-wrap">'+nextHtml;
+  groups.forEach(group=>{
+    const rows=group.items.filter(item=>times[item[2]]);
+    if(!rows.length)return;
+    html+='<section><h3 class="zman-group-title">'+group.title+'</h3><div class="zman-group">';
+    rows.forEach(item=>{
+      const isNext=upcoming && upcoming.key===item[2];
+      html+='<div class="zman-row'+(isNext?' is-next':'')+'"><span class="zman-dot"></span><div class="zman-copy"><div class="zman-name">'+item[0]+'</div><div class="zman-detail">'+item[1]+'</div></div><strong class="zman-time">'+formatTime(times[item[2]])+'</strong></div>';
+    });
+    html+='</div></section>';
   });
-  document.getElementById("zmanim").innerHTML=html||"Horaires indisponibles.";
+  html+='</div>';
+  document.getElementById("zmanim").innerHTML=html;
 }
 
 async function loadLocation(){
