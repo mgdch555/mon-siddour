@@ -88,6 +88,9 @@ h3{color:#9b7b43;font-size:18px}
 .prayer-step{border:1px solid #e8e3d9;border-radius:12px;margin:10px 0;background:#fff;overflow:hidden}
 .prayer-step summary{display:flex;align-items:center;gap:12px;padding:14px;cursor:pointer;list-style:none;font-weight:bold;color:#172d43;direction:rtl}
 .prayer-step summary::-webkit-details-marker{display:none}
+.prayer-step summary::after{content:'＋';font-size:22px;color:#9b7b43;margin-right:auto;transition:transform .2s}
+.prayer-step[open] summary::after{content:'−'}
+.prayer-step summary:active{background:#f8f6f1}
 .step-number{display:inline-flex;align-items:center;justify-content:center;min-width:28px;height:28px;border-radius:50%;background:#172d43;color:white;font-size:14px}
 .prayer-step .prayer-text{padding:12px 16px 20px;border-top:1px solid #eee}
 .hidden{display:none}
@@ -251,6 +254,10 @@ async function showPrayer(name){
   box.querySelectorAll(".prayer-step").forEach(step => {
     step.addEventListener("toggle", async () => {
       if(!step.open) return;
+      // Une seule prière ouverte à la fois pour garder une lecture claire.
+      box.querySelectorAll(".prayer-step").forEach(other => {
+        if(other !== step) other.open = false;
+      });
       const target = step.querySelector(".prayer-text");
       if(target.dataset.loaded === "yes") return;
       target.dataset.loaded = "yes";
