@@ -1,0 +1,239 @@
+
+const $ = (id) => document.getElementById(id);
+
+const labels = {
+  alot_hashachar: "Aube (Alot Hacha'har)",
+  sunrise: "Lever du soleil",
+  sof_zman_shma: "Fin du Chéma",
+  sof_zman_tfilla: "Fin de la prière",
+  chatzot: "Midi solaire",
+  mincha_gedola: "Min'ha Guedola",
+  mincha_ketana: "Min'ha Ketana",
+  plag_hamincha: "Plag Hamin'ha",
+  sunset: "Coucher du soleil",
+  tzeit_hakochavim: "Sortie des étoiles"
+};
+
+let currentTimes = {};
+let reminderTimer = null;
+let deferredInstall = null;
+
+function todayText() {
+  return new Intl.DateTimeFormat("fr-FR", {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    year: "numeric"
+  }).format(new Date());
+}
+
+function formatTime(value) {
+  if (!value) return "--:--";
+  return new Intl.DateTimeFormat("fr-FR", {
+    hour: "2-digit",
+    minute: "2-digit",
+    timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone
+  }).format(new Date(value));
+}
+
+function showTimes(data) {
+  currentTimes = data.times || {};
+  const container = $("times");
+  container.innerHTML = "";
+
+  Object.entries(labels).forEach(([key, label]) => {
+    const value = currentTimes[key];
+    if (!value) return;
+
+    const row = document.createElement("div");
+    row.className = "time-row";
+
+    const name = document.createElement("span");
+    name.textContent = label;
+
+    const time = document.createElement("strong");
+    time.textContent = formatTime(value);
+
+    row.append(name, time);
+    container.appendChild(row);
+  });
+
+  updateNext();
+}
+
+function updateNext() {
+  const now = Date.now();
+  const upcoming = Object.entries(labels)
+    .map(([key, name]) => ({
+      key,
+      name,
+      date: currentTimes[key] ? new Date(currentTimes[key]) : null
+    }))
+    .filter(item => item.date && item.date.getTime() > now)
+    .sort((a, b) => a.date - b.date)[0];
+
+  $("next-name").textContent = upcoming ? upcoming.name : "Consultez les horaires";
+  $("next-time").textContent = upcoming ? formatTime(upcoming.date) : "--:--";
+}
+
+function saveCache(data) {
+  try {
+    localStorage.setItem("monSiddourTimes", JSON.stringify(data));
+  } catch (error) {
+    console.warn("Cache indisponible", error);
+  }
+}
+
+function loadCache() {
+  try {
+    const saved = localStorage.getItem("monSiddourTimes");
+    if (!saved) return false;
+
+    const data = JSON.parse(saved);
+    if (data.date !== new Date().toISOString().slice(0, 10)) return false;
+
+    showTimes(data);
+    $("place").textContent = data.place || "Dernière position connue";
+    $("status").textContent = "Horaires enregistrés sur cet appareil.";
+    return true;
+  } catch (error) {
+    return false;
+  }
+}
+
+async function getTimes(latitude, longitude) {
+  const date = new Date().toISOString().slice(0, 10);
+  const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+
+  const url = new URL("https://www.hebcal.com/zmanim");
+  url.searchParams.set("cfg", "json");
+  url.searchParams.set("latitude", latitude);
+  url.searchParams.set("longitude", longitude);
+  url.searchParams.set("tzid", zone);
+  url.searchParams.set("date", date);
+
+  $("status").textContent = "Calcul des horaires en cours…";
+
+  try {
+    const response = await fetch(url);
+    if (!response.ok) throw new Error("Erreur de connexion");
+
+    const result = await response.json();
+    const data = {
+      date,
+      place: `${latitude.toFixed(2)}, ${longitude.toFixed(2)}`,
+      times: result.times
+    };
+
+    showTimes(data);
+    saveCache(data);
+    $("place").textContent = data.place;
+    $("status").textContent = "Horaires actualisés.";
+    scheduleReminders();
+  } catch (error) {
+    $("status").textContent = "Impossible de récupérer les horaires. Vérifiez votre connexion.";
+    if (!currentTimes || !Object.keys(currentTimes).length) {
+      loadCache();
+    }
+  }
+}
+
+function locate() {
+  if (!navigator.geolocation) {
+    $("status").textContent = "La géolocalisation n'est pas disponible.";
+    return;
+  }
+
+  $("status").textContent = "Recherche de votre position…";
+
+  navigator.geolocation.getCurrentPosition(
+    position => {
+      getTimes(position.coords.latitude, position.coords.longitude);
+    },
+    () => {
+      $("status").textContent = "Autorisez la localisation dans les réglages de votre iPhone.";
+    },
+    { enableHighAccuracy: true, timeout: 15000, maximumAge: 300000 }
+  );
+}
+
+function scheduleReminders() {
+  if (reminderTimer) clearTimeout(reminderTimer);
+
+  const minutes = Number($("lead").value);
+  if (!("Notification" in window) || Notification.permission !== "granted") return;
+
+  const now = Date.now();
+  const next = Object.entries(labels)
+    .map(([key, name]) => ({
+      name,
+      date: currentTimes[key] ? new Date(currentTimes[key]).getTime() : 0
+    }))
+    .filter(item => item.date - minutes * 60000 > now)
+    .sort((a, b) => a.date - b.date)[0];
+
+  if (!next) return;
+
+  const delay = next.date - minutes * 60000 - now;
+  reminderTimer = setTimeout(() => {
+    if (document.visibilityState === "visible") {
+      new Notification("Mon Siddour", {
+        body: `${next.name} : il est bientôt l'heure.`
+      });
+    }
+    scheduleReminders();
+  }, Math.min(delay, 2147480000));
+}
+
+document.querySelectorAll(".tab").forEach(button => {
+  button.addEventListener("click", () => {
+    document.querySelectorAll(".tab").forEach(tab => {
+      tab.classList.toggle("active", tab === button);
+    });
+
+    document.querySelectorAll(".panel").forEach(panel => {
+      panel.hidden = panel.id !== button.dataset.tab;
+    });
+  });
+});
+
+$("refresh").addEventListener("click", locate);
+$("gps").addEventListener("click", locate);
+
+$("notify").addEventListener("click", async () => {
+  if (!("Notification" in window)) {
+    $("status").textContent = "Notifications non prises en charge.";
+    return;
+  }
+
+  const permission = await Notification.requestPermission();
+  $("status").textContent = permission === "granted"
+    ? "Notifications autorisées lorsque l'application est active."
+    : "Autorisation des notifications refusée.";
+  scheduleReminders();
+});
+
+$("lead").addEventListener("change", scheduleReminders);
+
+window.addEventListener("beforeinstallprompt", event => {
+  event.preventDefault();
+  deferredInstall = event;
+  $("install").hidden = false;
+});
+
+$("install").addEventListener("click", async () => {
+  if (!deferredInstall) return;
+  deferredInstall.prompt();
+  await deferredInstall.userChoice;
+  deferredInstall = null;
+  $("install").hidden = true;
+});
+
+$("today").textContent = todayText();
+
+if ("serviceWorker" in navigator && location.protocol === "https:") {
+  navigator.serviceWorker.register("./sw.js").catch(console.warn);
+}
+
+loadCache();
+locate();
