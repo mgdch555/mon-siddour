@@ -256,8 +256,8 @@ async function fetchSefariaText(ref){
   if(legacyResponse.ok){
     const legacy = await legacyResponse.json();
     const hebrew = legacy.he || legacy.hebrew;
-    const text = flatten(hebrew).trim();
-    if(text) return text;
+    const rawText = flatten(hebrew).trim();
+    if(rawText) return cleanPrayerMarkup(rawText);
   }
   const url = "https://www.sefaria.org/api/v3/texts/" + encoded + "?version=he&return_format=text_only";
   const response = await fetch(url, {headers:{"Accept":"application/json"}});
@@ -268,7 +268,21 @@ async function fetchSefariaText(ref){
   const raw = version && version.text != null ? version.text : data.text;
   const result = flatten(raw).trim();
   if(!result) throw new Error("Aucun texte hébreu trouvé pour : " + ref);
-  return result;
+  return cleanPrayerMarkup(result);
+}
+
+function cleanPrayerMarkup(value){
+  const source = String(value || "").replace(/\\n/g, "\n");
+  const withBreaks = source
+    .replace(/<\\/(p|div|li|h[1-6]|big|small|b|i|br)>/gi, "\n")
+    .replace(/<br\\s*\\/?\\s*>/gi, "\n");
+  const parser = new DOMParser();
+  const doc = parser.parseFromString(withBreaks, "text/html");
+  return (doc.body.textContent || "")
+    .replace(/\\u00a0/g, " ")
+    .replace(/[ \\t]+\\n/g, "\n")
+    .replace(/\\n{3,}/g, "\n\n")
+    .trim();
 }
 
 function escapeHtml(value){
