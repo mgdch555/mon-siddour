@@ -203,66 +203,51 @@ function showPage(page){
 const prayerCollections = {
   shacharit: {
     title: "שחרית",
-    intro: "Prière du matin",
-    source: "https://fr.birkat-hamazon.com/siddour/priere-du-matin",
-    sourceLabel: "Consulter le texte de la prière du matin",
+    intro: "Office du matin · jours ordinaires",
     sections: [
-      ["פתיחת אליהו","Ouverture","Introduction spirituelle qui précède l’office."],
-      ["עטיפת טלית","Mise du talith","Repères pour la préparation et la bénédiction du talith."],
-      ["הנחת תפילין","Mise des tefillin","Repères pour la pose des tefillin et les bénédictions associées."],
-      ["ותתפלל חנה","Prière de Hanna","Passage biblique de Hanna."],
-      ["ברכות השחר","Bénédictions du matin","Bénédictions récitées au début de la journée."],
-      ["פטום הקטורת","Pitoum haketoret","Texte relatif à l’encens du Temple."],
-      ["הודו","Hodou","Versets de louange et de reconnaissance."],
-      ["פסוקי דזמרה","Pessouqé dezimra","Série de psaumes et de louanges."],
-      ["קריאת שמע וברכותיה","Chéma et ses bénédictions","Lecture du Chéma accompagnée de ses bénédictions."],
-      ["עמידה","Amida","Prière centrale récitée debout."],
-      ["תחנון","Ta'hanoun","Supplications, selon le jour et les usages."],
-      ["קריאת התורה","Lecture de la Torah","À réciter uniquement les jours où elle est prévue."],
-      ["אשרי","Achré","Psaume de louange."],
-      ["ובא לציון","Ouva letsion","Textes de clôture de l’office."],
-      ["בית יעקב ושיר של יום","Beit Yaakov et psaume du jour","Textes et psaume associés au jour."],
-      ["קוה","Kavé","Verset d’espoir et de confiance."],
-      ["עלינו לשבח","Alénou lechabéa'h","Prière finale de l’office."]
+      ["Prière au réveil", "Modeh Ani", "Siddur Edot HaMizrach, Preparatory Prayers, Modeh Ani"],
+      ["ברכות השחר", "Bénédictions du matin", "Siddur Edot HaMizrach, Preparatory Prayers, Morning Blessings"],
+      ["ברכות התורה", "Bénédictions de la Torah", "Siddur Edot HaMizrach, Preparatory Prayers, Torah Blessings"],
+      ["סדר עטיפת טלית", "Talith", "Siddur Edot HaMizrach, Weekday Shacharit, Order of Talit"],
+      ["סדר הנחת תפילין", "Tefillin", "Siddur Edot HaMizrach, Weekday Shacharit, Order of Tefillin"],
+      ["תפילת חנה", "Prière de Hanna", "Siddur Edot HaMizrach, Weekday Shacharit, Hanna's Prayer"],
+      ["תפילת שחרית", "Prière du matin", "Siddur Edot HaMizrach, Weekday Shacharit, Morning Prayer"],
+      ["פיטום הקטורת", "Pitoum haketoret", "Siddur Edot HaMizrach, Weekday Shacharit, Incense Offering"],
+      ["הודו", "Hodou", "Siddur Edot HaMizrach, Weekday Shacharit, Hodu"],
+      ["פסוקי דזמרה", "Pessouké dezimra", "Siddur Edot HaMizrach, Weekday Shacharit, Pesukei D'Zimra"],
+      ["קריאת שמע וברכותיה", "Chéma et ses bénédictions", "Siddur Edot HaMizrach, Weekday Shacharit, The Shema"],
+      ["עמידה", "Amida", "Siddur Edot HaMizrach, Weekday Shacharit, Amida"],
+      ["וידוי", "Vidouï", "Siddur Edot HaMizrach, Weekday Shacharit, Vidui"],
+      ["קריאת התורה", "Lecture de la Torah", "Siddur Edot HaMizrach, Weekday Shacharit, Torah Reading"],
+      ["אשרי", "Achré", "Siddur Edot HaMizrach, Weekday Shacharit, Ashrei"],
+      ["ובא לציון", "Ouva letsion", "Siddur Edot HaMizrach, Weekday Shacharit, Uva LeSion"],
+      ["בית יעקב", "Beit Yaakov", "Siddur Edot HaMizrach, Weekday Shacharit, Beit Yaakov"],
+      ["שיר של יום", "Chant du jour", "Siddur Edot HaMizrach, Weekday Shacharit, Song of the Day"],
+      ["קוה", "Kavé", "Siddur Edot HaMizrach, Weekday Shacharit, Kaveh"],
+      ["עלינו לשבח", "Alénou lechabéa'h", "Siddur Edot HaMizrach, Weekday Shacharit, Alenu"]
     ]
   },
   mincha: {
     title: "מנחה",
-    intro: "Prière de l’après-midi",
-    source: "https://fr.birkat-hamazon.com/siddour/priere-de-l-apres-midi",
-    sourceLabel: "Consulter le texte de la prière de Min'ha",
+    intro: "Office de l’après-midi · jours ordinaires",
     sections: [
-      ["קטורת וקרבנות","Ketoret et sacrifices","Textes préliminaires de l’office, selon le rite et le jour."],
-      ["עמידה","Amida","Prière centrale récitée debout."],
-      ["תחנונים ווידוי","Supplications et confession","Passages de supplication, selon le jour et les usages."],
-      ["עלינו לשבח","Alénou lechabéa'h","Prière finale."]
+      ["קרבנות", "Offrandes", "Siddur Edot HaMizrach, Weekday Mincha, Offerings"],
+      ["עמידה", "Amida", "Siddur Edot HaMizrach, Weekday Mincha, Amida"],
+      ["וידוי", "Vidouï", "Siddur Edot HaMizrach, Weekday Mincha, Vidui"],
+      ["עלינו לשבח", "Alénou lechabéa'h", "Siddur Edot HaMizrach, Weekday Mincha, Alenu"]
     ]
   },
   arvit: {
     title: "ערבית",
-    intro: "Prière du soir",
-    source: "https://fr.birkat-hamazon.com/siddour/priere-du-soir",
-    sourceLabel: "Consulter le texte de la prière d’Arvit",
+    intro: "Office du soir · jours ordinaires",
     sections: [
-      ["ברכו","Barékhou","Appel à la prière du soir."],
-      ["קריאת שמע וברכותיה","Chéma et ses bénédictions","Lecture du Chéma accompagnée de ses bénédictions."],
-      ["עמידה","Amida","Prière centrale récitée debout."],
-      ["עלינו לשבח","Alénou lechabéa'h","Prière finale de l’office."]
+      ["ברכו", "Barékhou", "Siddur Edot HaMizrach, Weekday Arvit, Barchu"],
+      ["קריאת שמע וברכותיה", "Chéma et ses bénédictions", "Siddur Edot HaMizrach, Weekday Arvit, The Shema"],
+      ["עמידה", "Amida", "Siddur Edot HaMizrach, Weekday Arvit, Amidah"],
+      ["עלינו לשבח", "Alénou lechabéa'h", "Siddur Edot HaMizrach, Weekday Arvit, Alenu"]
     ]
   }
 };
-
-
-
-function renderPatahEliyahou(){
-  const box = document.getElementById("prayerContent");
-  box.innerHTML = '<div class="prayer-heading"><p class="eyebrow">תיקוני הזוהר</p><h2>פתיחת אליהו</h2><p class="note">Pata’h Eliyahou · Texte hébreu et annotations françaises</p></div>' +
-    '<div class="guide-intro">J’ai trouvé un document en ligne qui présente le début de Pata’h Eliyahou avec le texte hébreu et une explication française en regard. Il commence par le verset Vihi Noam et explique ensuite les premières phrases. C’est une source de travail, à comparer avec ton édition Colbo.</div>' +
-    '<div class="card" style="padding:8px;margin:12px 0"><iframe title="Pata’h Eliyahou - texte hébreu et annotations françaises" src="https://www.beth-hamidrachdesarcelles.com/wp-content/uploads/2016/02/PETIHAT-ELIAHOU.pdf" style="display:block;width:100%;height:72vh;min-height:520px;border:0;border-radius:8px;background:#fff" loading="lazy"></iframe></div>' +
-    '<a class="source-button" href="https://www.beth-hamidrachdesarcelles.com/wp-content/uploads/2016/02/PETIHAT-ELIAHOU.pdf" target="_blank" rel="noopener">Ouvrir le PDF séparément ↗</a>' +
-    '<div class="guide-intro">Le document présente le texte hébreu accompagné d’explications françaises. Je préfère afficher cette source sans recopier tout son contenu : cela évite les erreurs de transcription et respecte les droits du document.</div>' +
-    '<p class="note">Source pédagogique indépendante ; ce document n’est pas une numérisation certifiée de ton Pata’h Eliyahou Colbo.</p>';
-}
 
 async function fetchSefariaText(ref){
   const url = "https://www.sefaria.org/api/v3/texts/" +
@@ -285,18 +270,33 @@ function escapeHtml(value){
 async function showPrayer(name){
   const box = document.getElementById("prayerContent");
   if(name === "tehilim"){ renderTehilim(); return; }
-  if(name === "patah"){ renderPatahEliyahou(); return; }
   const collection = prayerCollections[name];
   if(!collection) return;
   let html = '<div class="prayer-heading"><p class="eyebrow">סדר התפילה</p><h2>' + collection.title + '</h2><p class="note">' + collection.intro + '</p></div>';
-  html += '<div class="guide-intro">Les intitulés en hébreu sont accompagnés de repères en français. Ouvre chaque rubrique pour lire son annotation. Ce guide aide à se repérer ; il ne remplace pas encore le texte intégral vérifié de ton exemplaire Pata’h Eliyahou.</div>';
-  html += '<a class="source-button" href="' + collection.source + '" target="_blank" rel="noopener">' + collection.sourceLabel + ' ↗</a>';
+  html += '<div class="guide-intro">Les textes hébreux sont chargés directement depuis la bibliothèque Sefaria. Ouvre chaque partie pour afficher la prière. Cette version rassemble les offices ordinaires ; les variantes de Chabbat, fêtes et jours particuliers ne sont pas encore incluses.</div>';
   html += '<div class="reading-list">';
   collection.sections.forEach((section,i) => {
-    html += '<details class="guide-step"><summary><span class="reading-number">' + (i+1) + '</span><span style="flex:1"><span class="guide-step-he">' + section[0] + '</span><span class="guide-step-fr">' + section[1] + '</span></span></summary><div class="guide-step-note">' + section[2] + '</div></details>';
+    html += '<details class="guide-step" ontoggle="loadPrayerSection(this)"><summary><span class="reading-number">' + (i+1) + '</span><span style="flex:1"><span class="guide-step-he">' + section[0] + '</span><span class="guide-step-fr">' + section[1] + '</span></span></summary><div class="prayer-section-text prayer-text" data-ref="' + escapeHtml(section[2]) + '">Ouvre cette rubrique pour charger le texte hébreu.</div></details>';
   });
-  html += '</div>';
+  html += '</div><p class="note" style="margin-top:14px">Textes : Siddur Edot HaMizrach, bibliothèque Sefaria. La tradition Edot HaMizrach est séfarade/orientale ; elle peut présenter des différences avec certains usages tunisiens.</p>';
   box.innerHTML = html;
+}
+
+async function loadPrayerSection(details){
+  if(!details.open) return;
+  const target = details.querySelector(".prayer-section-text");
+  if(!target || target.dataset.loaded === "yes" || target.dataset.loading === "yes") return;
+  target.dataset.loading = "yes";
+  target.textContent = "טעינה…";
+  try{
+    const text = await fetchSefariaText(target.dataset.ref);
+    target.textContent = text || "Le texte n’est pas disponible pour cette rubrique.";
+    target.dataset.loaded = "yes";
+  }catch(error){
+    target.textContent = "Impossible de charger ce texte pour le moment. Vérifie ta connexion et réessaie en refermant puis rouvrant la rubrique.";
+  }finally{
+    target.dataset.loading = "no";
+  }
 }
 
 async function renderTehilim(){
