@@ -272,16 +272,17 @@ async function fetchSefariaText(ref){
 }
 
 function cleanPrayerMarkup(value){
-  const source = String(value || "").replace(/\\n/g, "\n");
-  const withBreaks = source
-    .replace(/<\\/(p|div|li|h[1-6]|big|small|b|i|br)>/gi, "\n")
-    .replace(/<br\\s*\\/?\\s*>/gi, "\n");
-  const parser = new DOMParser();
-  const doc = parser.parseFromString(withBreaks, "text/html");
+  let source = String(value || "").replace(/\\\\n/g, "\n");
+  source = source.replace(/&lt;/gi, "<").replace(/&gt;/gi, ">").replace(/&amp;/gi, "&");
+  const doc = new DOMParser().parseFromString(source, "text/html");
+  doc.querySelectorAll("br").forEach(node => node.replaceWith("\n"));
+  doc.querySelectorAll("p,div,li,h1,h2,h3,h4,h5,h6").forEach(node => {
+    if(node !== doc.body) node.append("\n");
+  });
   return (doc.body.textContent || "")
-    .replace(/\\u00a0/g, " ")
-    .replace(/[ \\t]+\\n/g, "\n")
-    .replace(/\\n{3,}/g, "\n\n")
+    .replace(/\u00a0/g, " ")
+    .replace(/[ \t]+\n/g, "\n")
+    .replace(/\n{3,}/g, "\n\n")
     .trim();
 }
 
