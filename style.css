@@ -1,239 +1,106 @@
-
-:root {
-  --navy: #172d43;
-  --gold: #c5a46d;
-  --cream: #f8f6f1;
-  --text: #263445;
-  --muted: #788493;
-  --white: #ffffff;
-}
-
 * {
   box-sizing: border-box;
 }
 
 body {
   margin: 0;
-  background: var(--cream);
-  color: var(--text);
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  background: #f7f5ef;
+  color: #202b38;
+  font-family: Arial, sans-serif;
+  direction: rtl;
 }
 
-header {
-  background: var(--navy);
-  color: white;
-  padding: 20px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
+.topbar {
+  background: #172d43;
+  color: #fff;
+  padding: 22px 20px;
 }
 
 .brand {
-  font-size: 21px;
-  font-weight: 700;
-}
-
-.brand span {
-  margin-left: 8px;
-}
-
-button {
-  font: inherit;
-  cursor: pointer;
-}
-
-#install {
-  border: 0;
-  border-radius: 20px;
-  padding: 9px 15px;
-  background: var(--gold);
-  color: var(--navy);
-}
-
-main {
-  max-width: 650px;
-  margin: auto;
-  padding: 18px;
-}
-
-.hero {
-  background: var(--navy);
-  color: white;
-  padding: 25px;
-  border-radius: 22px;
-  margin-bottom: 20px;
-}
-
-.eyebrow {
-  color: var(--gold);
-  letter-spacing: 2px;
-  font-size: 11px;
+  font-size: 23px;
   font-weight: bold;
-}
-
-.hero h1 {
-  font-size: 32px;
-  margin: 14px 0 5px;
-}
-
-.muted {
-  color: #c6d0dc;
-}
-
-.next {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  background: #ffffff16;
-  padding: 15px;
-  border-radius: 15px;
-  margin-top: 22px;
-}
-
-.next small {
-  color: #d8dfe7;
-}
-
-.next h2 {
-  margin: 7px 0 0;
-  font-size: 18px;
-}
-
-.next-time {
-  font-size: 28px;
-  font-weight: bold;
-  color: var(--gold);
-}
-
-.tabs {
-  display: flex;
-  gap: 7px;
-  overflow-x: auto;
-  margin-bottom: 20px;
-}
-
-.tab {
-  border: 1px solid #e4e0d7;
-  background: white;
-  color: var(--text);
-  border-radius: 20px;
-  padding: 11px 15px;
-  white-space: nowrap;
-}
-
-.tab.active {
-  background: var(--navy);
-  color: white;
-}
-
-.panel {
-  background: white;
-  border-radius: 20px;
-  padding: 20px;
-  margin-bottom: 20px;
-  box-shadow: 0 3px 15px #172d430b;
-}
-
-.panel h2 {
-  margin-top: 0;
-}
-
-.section-title {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: center;
-  gap: 8px;
-}
-
-.section-title span {
-  color: var(--muted);
-  font-size: 13px;
-}
-
-.hint, .status {
-  color: var(--muted);
-  font-size: 13px;
-  line-height: 1.5;
-}
-
-.times {
-  margin: 18px 0;
-}
-
-.time-row {
-  display: flex;
-  justify-content: space-between;
-  padding: 15px 4px;
-  border-bottom: 1px solid #eeeae2;
-}
-
-.time-row strong {
-  color: var(--navy);
-}
-
-.secondary {
-  background: #f2eee5;
-  color: var(--navy);
-  border: 0;
-  border-radius: 12px;
-  padding: 12px 16px;
-  font-weight: 600;
-}
-
-.prayer-card {
-  background: var(--cream);
-  border-radius: 15px;
-  padding: 17px;
-  margin: 13px 0;
-  line-height: 1.5;
-}
-
-.prayer-card b {
-  color: var(--navy);
-  font-size: 17px;
-}
-
-.prayer-card p {
-  margin-bottom: 7px;
-}
-
-.prayer-card small {
-  color: var(--muted);
-}
-
-.setting {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 15px;
-  padding: 15px 0;
-  border-bottom: 1px solid #eeeae2;
-}
-
-.setting p {
-  color: var(--muted);
-  font-size: 13px;
-  margin-bottom: 0;
-}
-
-select {
-  padding: 10px;
-  border: 1px solid #ddd;
-  border-radius: 10px;
-  background: white;
-}
-
-footer {
-  max-width: 650px;
-  margin: auto;
-  padding: 20px;
-  color: var(--muted);
-  font-size: 11px;
-  line-height: 1.5;
   text-align: center;
 }
 
-[hidden] {
-  display: none !important;
+main {
+  width: min(100% - 24px, 760px);
+  margin: 22px auto;
+}
+
+.prayer-nav {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 7px;
+  margin-bottom: 18px;
+}
+
+.prayer-tab {
+  border: 1px solid #dedbd2;
+  background: #fff;
+  color: #263648;
+  border-radius: 14px;
+  padding: 14px 5px;
+  font-size: 17px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.prayer-tab.active {
+  background: #172d43;
+  border-color: #172d43;
+  color: #fff;
+}
+
+.prayer-content {
+  background: #fff;
+  border-radius: 18px;
+  padding: 24px 20px;
+  min-height: 65vh;
+  box-shadow: 0 3px 16px rgba(0, 0, 0, 0.05);
+}
+
+.prayer-content h1 {
+  color: #172d43;
+  font-size: 27px;
+  text-align: center;
+  margin: 4px 0 25px;
+}
+
+.prayer-content h2 {
+  color: #9b7b43;
+  font-size: 21px;
+  margin-top: 30px;
+  border-bottom: 1px solid #eee8dc;
+  padding-bottom: 9px;
+}
+
+.prayer-text {
+  font-family: "Times New Roman", serif;
+  font-size: 23px;
+  line-height: 2;
+  text-align: justify;
+  white-space: pre-line;
+}
+
+.prayer-note {
+  color: #777;
+  font-size: 15px;
+  text-align: center;
+  line-height: 1.7;
+  margin-top: 25px;
+}
+
+@media (max-width: 390px) {
+  .prayer-tab {
+    font-size: 15px;
+    padding: 12px 3px;
+  }
+
+  .prayer-content {
+    padding: 20px 15px;
+  }
+
+  .prayer-text {
+    font-size: 21px;
+  }
 }
