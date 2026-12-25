@@ -11,7 +11,7 @@
 :root{--ink:#172d43;--ink-soft:#30475d;--gold:#a88950;--paper:#f7f5f0;--surface:#fff;--line:#e9e5dc;--muted:#7a8188}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
-body{margin:0;background:var(--paper);color:#263442;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;padding-bottom:24px}
+body{margin:0;background:var(--paper);color:#263442;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;padding-bottom:24px}body.reading-mode{background:#fff}body.reading-mode header,body.reading-mode nav,body.reading-mode footer{display:none}body.reading-mode main{margin:0 auto;padding:10px 12px}body.reading-mode #prayerContent{border:0;box-shadow:none;padding:8px 2px}
 header{background:linear-gradient(145deg,#102438,#233e55);color:#fff;text-align:left;padding:25px 20px 27px;border-radius:0 0 25px 25px;box-shadow:0 8px 22px #172d4320}
 header h1{margin:0;font-size:25px;letter-spacing:.2px}
 header p{margin:7px 0 0;color:#d7e0e7;font-size:13px}
@@ -45,7 +45,7 @@ h3{color:var(--gold);font-size:17px}
 .reading-number{display:flex;align-items:center;justify-content:center;flex:0 0 31px;height:31px;border-radius:50%;background:var(--ink);color:#fff;font-size:13px}
 .guide-step-he{display:block;font-family:"Times New Roman",serif;font-size:21px;font-weight:700;direction:rtl;text-align:right}
 .guide-step-fr{display:block;text-align:right;margin-top:3px;font-size:13px;color:var(--muted)}
-.prayer-section-text{padding:20px 17px 24px;border-top:1px solid #f0eee9;font-family:"Times New Roman",serif;font-size:27px;line-height:2.05;white-space:pre-wrap;text-align:right;direction:rtl;color:#172d43;overflow-wrap:anywhere}
+.prayer-section-text{padding:20px 17px 24px;border-top:1px solid #f0eee9;font-family:"Times New Roman",serif;font-size:var(--prayer-font-size,29px);line-height:2.05;white-space:pre-wrap;text-align:right;direction:rtl;color:#172d43;overflow-wrap:anywhere}
 .prayer-step{border:1px solid var(--line);border-radius:14px;margin:10px 0;background:#fff;overflow:hidden}
 .prayer-step summary{display:flex;align-items:center;gap:12px;padding:14px;cursor:pointer;list-style:none;font-weight:bold;color:var(--ink);direction:rtl}
 .prayer-step summary::-webkit-details-marker{display:none}
@@ -59,7 +59,7 @@ h3{color:var(--gold);font-size:17px}
 .reading-arrow{color:var(--gold);font-size:18px}
 .guide-step-note{padding:0 15px 15px 52px;font-size:14px;line-height:1.6;color:#596575}
 #psalmText{margin-top:14px}
-.hidden{display:none}
+.reader-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:#f8f6f1;border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin:0 0 14px}.reader-tools button{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:9px;padding:8px 11px;font-weight:650}.reader-tools label{font-size:12px;color:var(--muted);flex:1;min-width:100px}.reader-tools input{width:100%;accent-color:var(--gold)}.progress-line{height:5px;background:#eee9df;border-radius:9px;overflow:hidden;margin:8px 0 14px}.progress-line span{display:block;height:100%;background:var(--gold);width:0}.resume-card{display:none}.resume-card.visible{display:block}.hidden{display:none}
 .status{font-size:14px;color:#666;line-height:1.5}
 footer{text-align:center;color:#92979c;font-size:12px;padding:18px}
 @media(min-width:600px){header{padding-left:max(24px,calc((100% - 680px)/2));}main{padding:0 20px}.prayer-section-text{font-size:30px}}
@@ -116,7 +116,7 @@ footer{text-align:center;color:#92979c;font-size:12px;padding:18px}
 
   <div class="card">
     <h2>Les prières</h2>
-    <p class="note">Sélectionne la prière souhaitée.</p>
+    <p class="note">Choisis ton office. Ta dernière lecture sera conservée sur cet appareil.</p><div id="resumeCard" class="guide-intro resume-card"></div>
 
     <div class="prayer-nav">
       <button onclick="showPrayer('shacharit')">שחרית</button>
@@ -139,6 +139,7 @@ footer{text-align:center;color:#92979c;font-size:12px;padding:18px}
 
 <script>
 function showPage(page){
+  if(page==="prayers") showLastPrayerShortcut();
   document.getElementById("homePage").classList.toggle("hidden",page!=="home");
   document.getElementById("prayersPage").classList.toggle("hidden",page!=="prayers");
   document.getElementById("homeTab").classList.toggle("active",page==="home");
@@ -194,6 +195,40 @@ const prayerCollections = {
   }
 };
 
+
+function setPrayerFontSize(value){
+  document.documentElement.style.setProperty("--prayer-font-size",Number(value)+"px");
+  try{localStorage.setItem("monSiddourFontSize",String(value));}catch(e){}
+}
+function toggleReadingMode(){
+  document.body.classList.toggle("reading-mode");
+  const button=document.querySelector(".reader-tools button");
+  if(button) button.textContent=document.body.classList.contains("reading-mode")?"Quitter lecture":"Mode lecture";
+}
+function closePrayerSections(){
+  document.querySelectorAll("#prayerContent details[open]").forEach(item=>item.open=false);
+}
+function updatePrayerProgress(){
+  const all=[...document.querySelectorAll("#prayerContent .guide-step")];
+  const opened=all.filter(item=>item.open).length;
+  const bar=document.getElementById("prayerProgress");
+  if(bar) bar.style.width=(all.length?opened/all.length*100:0)+"%";
+}
+function showLastPrayerShortcut(){
+  let last="";
+  try{last=localStorage.getItem("monSiddourLastPrayer")||"";}catch(e){}
+  const labels={shacharit:"Reprendre Cha'harit",mincha:"Reprendre Min'ha",arvit:"Reprendre Arvit"};
+  const card=document.getElementById("resumeCard");
+  if(card && labels[last]){
+    card.classList.add("visible");
+    card.innerHTML='<button class="action" onclick="showPrayer(&quot;'+last+'&quot;)">'+labels[last]+' →</button>';
+  }
+}
+try{
+  const savedFont=localStorage.getItem("monSiddourFontSize");
+  if(savedFont) setPrayerFontSize(savedFont);
+}catch(e){}
+
 async function fetchSefariaText(ref){
   const encoded = encodeURIComponent(ref).replace(/%2C/gi, ",");
   const url = "https://www.sefaria.org/api/v3/texts/" + encoded +
@@ -237,14 +272,16 @@ async function showPrayer(name){
   if(name === "tehilim"){ renderTehilim(); return; }
   const collection = prayerCollections[name];
   if(!collection) return;
-  let html = '<div class="prayer-heading"><p class="eyebrow">סדר התפילה</p><h2>' + collection.title + '</h2><p class="note">' + collection.intro + '</p></div>';
+  try{localStorage.setItem("monSiddourLastPrayer",name);}catch(e){}
+  let html = '<div class="reader-tools"><label>Taille du texte<input aria-label="Taille du texte" type="range" min="22" max="40" value="29" oninput="setPrayerFontSize(this.value)"></label><button type="button" onclick="toggleReadingMode()">Mode lecture</button><button type="button" onclick="closePrayerSections()">Tout replier</button></div><div class="prayer-heading"><p class="eyebrow">סדר התפילה</p><h2>' + collection.title + '</h2><p class="note">' + collection.intro + '</p></div>';
   html += '<div class="guide-intro">Les textes hébreux sont chargés directement depuis la bibliothèque Sefaria. Ouvre une partie pour afficher le texte hébreu intégral disponible. Les textes sont chargés depuis Sefaria ; les passages non disponibles dans leur bibliothèque sont signalés clairement.</div>';
-  html += '<div class="reading-list">';
+  html += '<div class="progress-line"><span id="prayerProgress"></span></div><div class="reading-list">';
   collection.sections.forEach((section,i) => {
-    html += '<details class="guide-step" ontoggle="loadPrayerSection(this)"><summary><span class="reading-number">' + (i+1) + '</span><span style="flex:1"><span class="guide-step-he">' + section[0] + '</span><span class="guide-step-fr">' + section[1] + '</span></span></summary><div class="prayer-section-text prayer-text" data-ref="' + escapeHtml(section[2]) + '">Ouvre cette rubrique pour charger le texte hébreu.</div></details>';
+    html += '<details class="guide-step" ontoggle="loadPrayerSection(this);updatePrayerProgress()"><summary><span class="reading-number">' + (i+1) + '</span><span style="flex:1"><span class="guide-step-he">' + section[0] + '</span><span class="guide-step-fr">' + section[1] + '</span></span></summary><div class="prayer-section-text prayer-text" data-ref="' + escapeHtml(section[2]) + '">Ouvre cette rubrique pour charger le texte hébreu.</div></details>';
   });
   html += '</div><p class="note" style="margin-top:14px">Source : Siddur Edot HaMizrach, bibliothèque Sefaria. Certains passages peuvent varier selon les coutumes locales.</p>';
   box.innerHTML = html;
+  updatePrayerProgress();
 }
 
 async function loadPrayerSection(details){
