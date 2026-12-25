@@ -104,6 +104,15 @@ h3{color:#9b7b43;font-size:18px}
 .reading-number{display:flex;align-items:center;justify-content:center;min-width:28px;height:28px;border-radius:50%;background:#172d43;color:#fff;font-size:13px}
 .reading-title{flex:1;text-align:right;font-size:17px;font-weight:600}
 .reading-arrow{color:#9b7b43;font-size:18px}
+.guide-intro{background:#f8f6f1;border-left:3px solid #9b7b43;padding:12px 14px;border-radius:8px;line-height:1.6;color:#596575;font-size:14px;margin:12px 0 16px}
+.guide-step{border:1px solid #e8e3d9;border-radius:12px;margin:9px 0;background:#fff;overflow:hidden}
+.guide-step summary{display:flex;align-items:center;gap:11px;padding:14px;cursor:pointer;list-style:none;color:#172d43}
+.guide-step summary::-webkit-details-marker{display:none}
+.guide-step summary:after{content:'＋';margin-right:auto;color:#9b7b43;font-size:20px}
+.guide-step[open] summary:after{content:'−'}
+.guide-step-he{font-family:"Times New Roman",serif;font-size:21px;font-weight:bold;direction:rtl}
+.guide-step-fr{font-size:13px;color:#77808a;margin-top:3px}
+.guide-step-note{padding:0 15px 15px 52px;font-size:14px;line-height:1.6;color:#596575}
 #psalmText{margin-top:14px}
 .hidden{display:none}
 .status{font-size:14px;color:#666;line-height:1.5}
@@ -193,42 +202,52 @@ function showPage(page){
 const prayerCollections = {
   shacharit: {
     title: "שחרית",
-    intro: "תפילת הבוקר · סדר קריאה מודרך",
+    intro: "Prière du matin",
     source: "https://fr.birkat-hamazon.com/siddour/priere-du-matin",
-    sourceLabel: "Ouvrir l'office complet de שחרית",
+    sourceLabel: "Consulter le texte de la prière du matin",
     sections: [
-      "פתיחת אליהו",
-      "עטיפת טלית",
-      "הנחת תפילין",
-      "ותתפלל חנה",
-      "ברכות השחר",
-      "פטום הקטורת",
-      "הודו",
-      "פסוקי דזמרה",
-      "קריאת שמע וברכותיה",
-      "עמידה",
-      "תחנון",
-      "קריאת התורה (בימים המתאימים)",
-      "אשרי",
-      "ובא לציון",
-      "בית יעקב ושיר של יום",
-      "קוה",
-      "עלינו לשבח"
+      ["פתיחת אליהו","Ouverture","Introduction spirituelle qui précède l’office."],
+      ["עטיפת טלית","Mise du talith","Repères pour la préparation et la bénédiction du talith."],
+      ["הנחת תפילין","Mise des tefillin","Repères pour la pose des tefillin et les bénédictions associées."],
+      ["ותתפלל חנה","Prière de Hanna","Passage biblique de Hanna."],
+      ["ברכות השחר","Bénédictions du matin","Bénédictions récitées au début de la journée."],
+      ["פטום הקטורת","Pitoum haketoret","Texte relatif à l’encens du Temple."],
+      ["הודו","Hodou","Versets de louange et de reconnaissance."],
+      ["פסוקי דזמרה","Pessouqé dezimra","Série de psaumes et de louanges."],
+      ["קריאת שמע וברכותיה","Chéma et ses bénédictions","Lecture du Chéma accompagnée de ses bénédictions."],
+      ["עמידה","Amida","Prière centrale récitée debout."],
+      ["תחנון","Ta'hanoun","Supplications, selon le jour et les usages."],
+      ["קריאת התורה","Lecture de la Torah","À réciter uniquement les jours où elle est prévue."],
+      ["אשרי","Achré","Psaume de louange."],
+      ["ובא לציון","Ouva letsion","Textes de clôture de l’office."],
+      ["בית יעקב ושיר של יום","Beit Yaakov et psaume du jour","Textes et psaume associés au jour."],
+      ["קוה","Kavé","Verset d’espoir et de confiance."],
+      ["עלינו לשבח","Alénou lechabéa'h","Prière finale de l’office."]
     ]
   },
   mincha: {
     title: "מנחה",
-    intro: "תפילת אחר הצהריים · סדר קריאה מודרך",
+    intro: "Prière de l’après-midi",
     source: "https://fr.birkat-hamazon.com/siddour/priere-de-l-apres-midi",
-    sourceLabel: "Ouvrir l'office complet de מנחה",
-    sections: ["קטורת וקרבנות", "עמידה", "תחנונים ווידוי", "עלינו לשבח"]
+    sourceLabel: "Consulter le texte de la prière de Min'ha",
+    sections: [
+      ["קטורת וקרבנות","Ketoret et sacrifices","Textes préliminaires de l’office, selon le rite et le jour."],
+      ["עמידה","Amida","Prière centrale récitée debout."],
+      ["תחנונים ווידוי","Supplications et confession","Passages de supplication, selon le jour et les usages."],
+      ["עלינו לשבח","Alénou lechabéa'h","Prière finale."]
+    ]
   },
   arvit: {
     title: "ערבית",
-    intro: "תפילת הערב · סדר קריאה מודרך",
+    intro: "Prière du soir",
     source: "https://fr.birkat-hamazon.com/siddour/priere-du-soir",
-    sourceLabel: "Ouvrir l'office complet de ערבית",
-    sections: ["ברכו", "קריאת שמע וברכותיה", "עמידה", "עלינו לשבח"]
+    sourceLabel: "Consulter le texte de la prière d’Arvit",
+    sections: [
+      ["ברכו","Barékhou","Appel à la prière du soir."],
+      ["קריאת שמע וברכותיה","Chéma et ses bénédictions","Lecture du Chéma accompagnée de ses bénédictions."],
+      ["עמידה","Amida","Prière centrale récitée debout."],
+      ["עלינו לשבח","Alénou lechabéa'h","Prière finale de l’office."]
+    ]
   }
 };
 
@@ -257,11 +276,11 @@ async function showPrayer(name){
   const collection = prayerCollections[name];
   if(!collection) return;
   let html = '<div class="prayer-heading"><p class="eyebrow">סדר התפילה</p><h2>' + collection.title + '</h2><p class="note">' + collection.intro + '</p></div>';
+  html += '<div class="guide-intro">Les intitulés en hébreu sont accompagnés de repères en français. Ouvre chaque rubrique pour lire son annotation. Ce guide aide à se repérer ; il ne remplace pas encore le texte intégral vérifié de ton exemplaire Pata’h Eliyahou.</div>';
   html += '<a class="source-button" href="' + collection.source + '" target="_blank" rel="noopener">' + collection.sourceLabel + ' ↗</a>';
-  html += '<p class="note source-note">Le texte intégral s’ouvre sur la source de lecture. Les titres ci-dessous servent de repères et ne remplacent pas la vérification du נוסח tunisien exact.</p>';
   html += '<div class="reading-list">';
-  collection.sections.forEach((title,i) => {
-    html += '<a class="reading-row" href="' + collection.source + '" target="_blank" rel="noopener"><span class="reading-number">' + (i+1) + '</span><span class="reading-title" dir="rtl">' + title + '</span><span class="reading-arrow">↗</span></a>';
+  collection.sections.forEach((section,i) => {
+    html += '<details class="guide-step"><summary><span class="reading-number">' + (i+1) + '</span><span style="flex:1"><span class="guide-step-he">' + section[0] + '</span><span class="guide-step-fr">' + section[1] + '</span></span></summary><div class="guide-step-note">' + section[2] + '</div></details>';
   });
   html += '</div>';
   box.innerHTML = html;
