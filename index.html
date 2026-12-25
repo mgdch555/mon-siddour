@@ -177,6 +177,7 @@ footer{text-align:center;color:#888;font-size:13px;padding:12px}
       <button onclick="showPrayer('mincha')">מנחה</button>
       <button onclick="showPrayer('arvit')">ערבית</button>
       <button onclick="showPrayer('tehilim')">תהילים</button>
+      <button onclick="showPrayer('patah')">פתיחת אליהו</button>
     </div>
   </div>
 
@@ -252,6 +253,16 @@ const prayerCollections = {
 };
 
 
+
+function renderPatahEliyahou(){
+  const box = document.getElementById("prayerContent");
+  box.innerHTML = '<div class="prayer-heading"><p class="eyebrow">תיקוני הזוהר</p><h2>פתיחת אליהו</h2><p class="note">Pata’h Eliyahou · Texte hébreu et annotations françaises</p></div>' +
+    '<div class="guide-intro">J’ai trouvé un document en ligne qui présente le début de Pata’h Eliyahou avec le texte hébreu et une explication française en regard. Il commence par le verset Vihi Noam et explique ensuite les premières phrases. C’est une source de travail, à comparer avec ton édition Colbo.</div>' +
+    '<a class="source-button" href="https://www.beth-hamidrachdesarcelles.com/wp-content/uploads/2016/02/PETIHAT-ELIAHOU.pdf" target="_blank" rel="noopener">Ouvrir le texte hébreu avec annotations françaises ↗</a>' +
+    '<div class="guide-intro">Le document présente le texte hébreu accompagné d’explications françaises. Je préfère afficher cette source sans recopier tout son contenu : cela évite les erreurs de transcription et respecte les droits du document.</div>' +
+    '<p class="note">Source pédagogique indépendante ; ce document n’est pas une numérisation certifiée de ton Pata’h Eliyahou Colbo.</p>';
+}
+
 async function fetchSefariaText(ref){
   const url = "https://www.sefaria.org/api/v3/texts/" +
     encodeURIComponent(ref) + "?version=hebrew&return_format=text_only";
@@ -273,6 +284,7 @@ function escapeHtml(value){
 async function showPrayer(name){
   const box = document.getElementById("prayerContent");
   if(name === "tehilim"){ renderTehilim(); return; }
+  if(name === "patah"){ renderPatahEliyahou(); return; }
   const collection = prayerCollections[name];
   if(!collection) return;
   let html = '<div class="prayer-heading"><p class="eyebrow">סדר התפילה</p><h2>' + collection.title + '</h2><p class="note">' + collection.intro + '</p></div>';
