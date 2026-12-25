@@ -228,23 +228,20 @@ async function showPrayer(name){
   }
   const collection = prayerCollections[name];
   if(!collection) return;
-  box.innerHTML = '<h2>' + collection.title + '</h2><p class="status">טעינת התפילה…</p>';
   let html = '<h2>' + collection.title + '</h2>';
-  for(const [sectionTitle, ref] of collection.sections){
+  collection.sections.forEach(([sectionTitle]) => {
     html += '<h3>' + escapeHtml(sectionTitle) + '</h3><div class="prayer-text status">טוען…</div>';
-    box.innerHTML = html;
-    const targetIndex = collection.sections.findIndex(item => item[1] === ref);
+  });
+  box.innerHTML = html;
+  const blocks = box.querySelectorAll(".prayer-text");
+  for(let i=0;i<collection.sections.length;i++){
+    const [sectionTitle, ref] = collection.sections[i];
     try{
       const text = await fetchSefariaText(ref);
-      const blocks = box.querySelectorAll(".prayer-text");
-      if(blocks[targetIndex]) {
-        blocks[targetIndex].classList.remove("status");
-        blocks[targetIndex].textContent = text || "הטקסט אינו זמין.";
-      }
+      blocks[i].classList.remove("status");
+      blocks[i].textContent = text || "הטקסט אינו זמין.";
     }catch(error){
-      const blocks = box.querySelectorAll(".prayer-text");
-      if(blocks[targetIndex]) blocks[targetIndex].textContent =
-        "לא ניתן לטעון כרגע. לפתיחה באתר ספריא: " + ref;
+      blocks[i].textContent = "לא ניתן לטעון כרגע. אפשר לפתוח בספריא: " + ref;
     }
   }
   const note = document.createElement("p");
