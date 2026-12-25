@@ -170,31 +170,106 @@ function showPage(page){
   document.getElementById("prayerTab").classList.toggle("active",page==="prayers");
 }
 
-const prayers={
-  shacharit:{
-    title:"שחרית",
-    text:"תפילת שחרית\n\nטקסט התפילה המלא יתווסף כאן."
+const prayerCollections = {
+  shacharit: {
+    title: "שחרית",
+    sections: [
+      ["פתיחת אליהו", "Siddur Edot HaMizrach, Weekday Shacharit, Petichat Eliyahu"],
+      ["ברכות השחר", "Siddur Edot HaMizrach, Preparatory Prayers, Morning Blessings"],
+      ["קריאת שמע", "Siddur Edot HaMizrach, Weekday Shacharit, The Shema"],
+      ["עמידה", "Siddur Edot HaMizrach, Weekday Shacharit, Amida"],
+      ["אשרי", "Siddur Edot HaMizrach, Weekday Shacharit, Ashrei"],
+      ["ובא לציון", "Siddur Edot HaMizrach, Weekday Shacharit, Uva LeSion"],
+      ["עלינו לשבח", "Siddur Edot HaMizrach, Weekday Shacharit, Alenu"]
+    ]
   },
-  mincha:{
-    title:"מנחה",
-    text:"תפילת מנחה\n\nטקסט התפילה המלא יתווסף כאן."
+  mincha: {
+    title: "מנחה",
+    sections: [
+      ["קרבנות", "Siddur Edot HaMizrach, Weekday Mincha, Offerings"],
+      ["עמידה", "Siddur Edot HaMizrach, Weekday Mincha, Amida"],
+      ["עלינו לשבח", "Siddur Edot HaMizrach, Weekday Mincha, Alenu"]
+    ]
   },
-  arvit:{
-    title:"ערבית",
-    text:"תפילת ערבית\n\nטקסט התפילה המלא יתווסף כאן."
-  },
-  tehilim:{
-    title:"תהילים",
-    text:"ספר תהילים\n\nטקסט הפרקים יתווסף כאן."
+  arvit: {
+    title: "ערבית",
+    sections: [
+      ["ברכו", "Siddur Edot HaMizrach, Weekday Arvit, Barchu"],
+      ["קריאת שמע וברכותיה", "Siddur Edot HaMizrach, Weekday Arvit, The Shema"],
+      ["עמידה", "Siddur Edot HaMizrach, Weekday Arvit, Amidah"],
+      ["עלינו לשבח", "Siddur Edot HaMizrach, Weekday Arvit, Alenu"]
+    ]
   }
 };
 
-function showPrayer(name){
-  const prayer=prayers[name];
-  document.getElementById("prayerContent").innerHTML=
-    '<h2>'+prayer.title+'</h2>'+
-    '<div class="prayer-text">'+prayer.text+'</div>'+
-    '<p class="note">Cette rubrique contient pour le moment un emplacement provisoire. Le texte complet devra être ajouté à partir d'une édition séfarade de référence.</p>';
+async function fetchSefariaText(ref){
+  const url = "https://www.sefaria.org/api/v3/texts/" +
+    encodeURIComponent(ref) + "?version=hebrew&return_format=text_only";
+  const response = await fetch(url);
+  if(!response.ok) throw new Error("Sefaria HTTP " + response.status);
+  const data = await response.json();
+  const version = (data.versions || []).find(v => v.language === "he") || (data.versions || [])[0];
+  if(!version || !version.text) throw new Error("Texte hébreu indisponible");
+  const flatten = value => Array.isArray(value) ? value.map(flatten).join("\n") : String(value || "");
+  return flatten(version.text).trim();
+}
+
+function escapeHtml(value){
+  return String(value).replace(/[&<>"']/g, char => ({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  }[char]));
+}
+
+async function showPrayer(name){
+  const box = document.getElementById("prayerContent");
+  if(name === "tehilim"){
+    renderTehilim();
+    return;
+  }
+  const collection = prayerCollections[name];
+  if(!collection) return;
+  box.innerHTML = '<h2>' + collection.title + '</h2><p class="status">טעינת התפילה…</p>';
+  let html = '<h2>' + collection.title + '</h2>';
+  for(const [sectionTitle, ref] of collection.sections){
+    html += '<h3>' + escapeHtml(sectionTitle) + '</h3><div class="prayer-text status">טוען…</div>';
+    box.innerHTML = html;
+    const targetIndex = collection.sections.findIndex(item => item[1] === ref);
+    try{
+      const text = await fetchSefariaText(ref);
+      const blocks = box.querySelectorAll(".prayer-text");
+      if(blocks[targetIndex]) {
+        blocks[targetIndex].classList.remove("status");
+        blocks[targetIndex].textContent = text || "הטקסט אינו זמין.";
+      }
+    }catch(error){
+      const blocks = box.querySelectorAll(".prayer-text");
+      if(blocks[targetIndex]) blocks[targetIndex].textContent =
+        "לא ניתן לטעון כרגע. לפתיחה באתר ספריא: " + ref;
+    }
+  }
+  const note = document.createElement("p");
+  note.className = "note";
+  note.textContent = "הטקסטים נטענים מספריא, בנוסח עדות המזרח. אין בכך הבטחה להתאמה מלאה לנוסח התוניסאי של פתח אליהו.";
+  box.appendChild(note);
+}
+
+async function renderTehilim(){
+  const box = document.getElementById("prayerContent");
+  box.innerHTML = '<h2>תהילים</h2><label for="psalmNumber" class="note">בחר פרק</label><select id="psalmNumber" style="width:100%;padding:12px;margin:10px 0;border-radius:8px;font-size:17px;direction:rtl">' +
+    Array.from({length:150},(_,i)=>'<option value="'+(i+1)+'">פרק '+(i+1)+'</option>').join("") +
+    '</select><div id="psalmText" class="prayer-text">בחר פרק להצגה</div><p class="note">הפרקים נטענים לפי בחירה מספריא.</p>';
+  const select = document.getElementById("psalmNumber");
+  const target = document.getElementById("psalmText");
+  async function loadPsalm(){
+    target.textContent = "טוען…";
+    try{
+      target.textContent = await fetchSefariaText("Psalms " + select.value);
+    }catch(error){
+      target.textContent = "לא ניתן לטעון את הפרק כרגע.";
+    }
+  }
+  select.addEventListener("change", loadPsalm);
+  await loadPsalm();
 }
 
 function formatTime(value){
