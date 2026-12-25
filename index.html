@@ -85,6 +85,11 @@ h3{color:#9b7b43;font-size:18px}
   direction:rtl;
   color:#172d43;
 }
+.prayer-step{border:1px solid #e8e3d9;border-radius:12px;margin:10px 0;background:#fff;overflow:hidden}
+.prayer-step summary{display:flex;align-items:center;gap:12px;padding:14px;cursor:pointer;list-style:none;font-weight:bold;color:#172d43;direction:rtl}
+.prayer-step summary::-webkit-details-marker{display:none}
+.step-number{display:inline-flex;align-items:center;justify-content:center;min-width:28px;height:28px;border-radius:50%;background:#172d43;color:white;font-size:14px}
+.prayer-step .prayer-text{padding:12px 16px 20px;border-top:1px solid #eee}
 .hidden{display:none}
 .status{font-size:14px;color:#666;line-height:1.5}
 footer{text-align:center;color:#888;font-size:13px;padding:12px}
@@ -173,29 +178,41 @@ function showPage(page){
 const prayerCollections = {
   shacharit: {
     title: "שחרית",
+    intro: "תפילת חול · לפי סדר עדות המזרח",
     sections: [
-      ["פתיחת אליהו", "Siddur Edot HaMizrach, Weekday Shacharit, Petichat Eliyahu"],
-      ["ברכות השחר", "Siddur Edot HaMizrach, Preparatory Prayers, Morning Blessings"],
-      ["קריאת שמע", "Siddur Edot HaMizrach, Weekday Shacharit, The Shema"],
+      ["מודה אני וברכות השחר", "Siddur Edot HaMizrach, Preparatory Prayers, Morning Blessings"],
+      ["ברכות התורה", "Siddur Edot HaMizrach, Preparatory Prayers, Torah Blessings"],
+      ["פתיחת אליהו וסדר עטיפת ציצית", "Siddur Edot HaMizrach, Weekday Shacharit, Petichat Eliyahu"],
+      ["סדר הנחת תפילין", "Siddur Edot HaMizrach, Weekday Shacharit, Tefillin"],
+      ["פטום הקטורת", "Siddur Edot HaMizrach, Weekday Shacharit, Incense Offering"],
+      ["הודו", "Siddur Edot HaMizrach, Weekday Shacharit, Hodu"],
+      ["פסוקי דזמרה", "Siddur Edot HaMizrach, Weekday Shacharit, Pesukei D'Zimra"],
+      ["קריאת שמע וברכותיה", "Siddur Edot HaMizrach, Weekday Shacharit, The Shema"],
       ["עמידה", "Siddur Edot HaMizrach, Weekday Shacharit, Amida"],
-      ["אשרי", "Siddur Edot HaMizrach, Weekday Shacharit, Ashrei"],
-      ["ובא לציון", "Siddur Edot HaMizrach, Weekday Shacharit, Uva LeSion"],
+      ["וידוי ותחנון", "Siddur Edot HaMizrach, Weekday Shacharit, Vidui"],
+      ["קריאת התורה (בימים המתאימים)", "Siddur Edot HaMizrach, Weekday Shacharit, Torah Reading"],
+      ["אשרי ובא לציון", "Siddur Edot HaMizrach, Weekday Shacharit, Ashrei Uva LeSion"],
+      ["בית יעקב ושיר של יום", "Siddur Edot HaMizrach, Weekday Shacharit, Song of the Day"],
+      ["קוה", "Siddur Edot HaMizrach, Weekday Shacharit, Kaveh"],
       ["עלינו לשבח", "Siddur Edot HaMizrach, Weekday Shacharit, Alenu"]
     ]
   },
   mincha: {
     title: "מנחה",
+    intro: "תפילת חול · לפי סדר עדות המזרח",
     sections: [
       ["קרבנות", "Siddur Edot HaMizrach, Weekday Mincha, Offerings"],
+      ["אשרי", "Siddur Edot HaMizrach, Weekday Mincha, Ashrei"],
       ["עמידה", "Siddur Edot HaMizrach, Weekday Mincha, Amida"],
+      ["וידוי (לפי היום והמנהג)", "Siddur Edot HaMizrach, Weekday Mincha, Vidui"],
       ["עלינו לשבח", "Siddur Edot HaMizrach, Weekday Mincha, Alenu"]
     ]
   },
   arvit: {
     title: "ערבית",
+    intro: "תפילת חול · לפי סדר עדות המזרח",
     sections: [
-      ["ברכו", "Siddur Edot HaMizrach, Weekday Arvit, Barchu"],
-      ["קריאת שמע וברכותיה", "Siddur Edot HaMizrach, Weekday Arvit, The Shema"],
+      ["ברכו וקריאת שמע וברכותיה", "Siddur Edot HaMizrach, Weekday Arvit, The Shema"],
       ["עמידה", "Siddur Edot HaMizrach, Weekday Arvit, Amidah"],
       ["עלינו לשבח", "Siddur Edot HaMizrach, Weekday Arvit, Alenu"]
     ]
@@ -222,32 +239,33 @@ function escapeHtml(value){
 
 async function showPrayer(name){
   const box = document.getElementById("prayerContent");
-  if(name === "tehilim"){
-    renderTehilim();
-    return;
-  }
+  if(name === "tehilim"){ renderTehilim(); return; }
   const collection = prayerCollections[name];
   if(!collection) return;
-  let html = '<h2>' + collection.title + '</h2>';
-  collection.sections.forEach(([sectionTitle]) => {
-    html += '<h3>' + escapeHtml(sectionTitle) + '</h3><div class="prayer-text status">טוען…</div>';
+  let html = '<h2>' + collection.title + '</h2><p class="note">' + collection.intro + '</p>';
+  collection.sections.forEach(([title,ref],i) => {
+    html += '<details class="prayer-step" ' + (i===0?'open':'') + '><summary><span class="step-number">' + (i+1) + '</span><span>' + escapeHtml(title) + '</span></summary><div class="prayer-text status" data-ref="' + escapeHtml(ref) + '">טוען…</div></details>';
   });
+  html += '<p class="note">סדר התפילה מבוסס על מבנה עדות המזרח. נוסח פתח אליהו התוניסאי עשוי לכלול הבדלים.</p>';
   box.innerHTML = html;
-  const blocks = box.querySelectorAll(".prayer-text");
-  for(let i=0;i<collection.sections.length;i++){
-    const [sectionTitle, ref] = collection.sections[i];
-    try{
-      const text = await fetchSefariaText(ref);
-      blocks[i].classList.remove("status");
-      blocks[i].textContent = text || "הטקסט אינו זמין.";
-    }catch(error){
-      blocks[i].textContent = "לא ניתן לטעון כרגע. אפשר לפתוח בספריא: " + ref;
-    }
-  }
-  const note = document.createElement("p");
-  note.className = "note";
-  note.textContent = "הטקסטים נטענים מספריא, בנוסח עדות המזרח. אין בכך הבטחה להתאמה מלאה לנוסח התוניסאי של פתח אליהו.";
-  box.appendChild(note);
+  box.querySelectorAll(".prayer-step").forEach(step => {
+    step.addEventListener("toggle", async () => {
+      if(!step.open) return;
+      const target = step.querySelector(".prayer-text");
+      if(target.dataset.loaded === "yes") return;
+      target.dataset.loaded = "yes";
+      try{
+        const text = await fetchSefariaText(target.dataset.ref);
+        target.classList.remove("status");
+        target.textContent = text || "הטקסט אינו זמין.";
+      }catch(error){
+        target.textContent = "הטקסט לא נטען כרגע. אפשר לנסות שוב מאוחר יותר.";
+        target.dataset.loaded = "no";
+      }
+    });
+  });
+  const first = box.querySelector(".prayer-step");
+  if(first) first.dispatchEvent(new Event("toggle"));
 }
 
 async function renderTehilim(){
