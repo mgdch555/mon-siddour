@@ -2,20 +2,20 @@
 const $ = s => document.querySelector(s);
 
 const labels = {
-  alotHaShachar: ["Alot hacha'har", "Aube"],
-  misheyakir: ["Michéyakir", "Téfilines et talit"],
-  misheyakirMachmir: ["Michéyakir (strict)", "Horaire complémentaire"],
-  sunrise: ["Nets hachama", "Lever du soleil"],
-  sofZmanShma: ["Fin du Chéma", "Selon le Gra"],
-  sofZmanShmaMGA: ["Fin du Chéma", "Selon le Maguen Avraham"],
-  sofZmanTfilla: ["Fin de la Téfila", "Selon le Gra"],
-  sofZmanTfillaMGA: ["Fin de la Téfila", "Selon le Maguen Avraham"],
-  chatzot: ["Hatsot", "Milieu du jour"],
-  minchaGedola: ["Min'ha Guedola", ""],
-  minchaKetana: ["Min'ha Ketana", ""],
-  plagHaMincha: ["Plag Hamin'ha", ""],
-  sunset: ["Chki'a", "Coucher du soleil"],
-  tzeit7083deg: ["Tzeit hakochavim", "Fin de journée selon le calcul indiqué"]
+  alotHaShachar: ["עלות השחר", "תחילת היום"],
+  misheyakir: ["משיכיר", "זמן תפילין וטלית"],
+  misheyakirMachmir: ["משיכיר (לחומרא)", "זמן מחמיר"],
+  sunrise: ["הנץ החמה", "זריחת השמש"],
+  sofZmanShma: ["סוף זמן קריאת שמע", "לפי הגר״א"],
+  sofZmanShmaMGA: ["סוף זמן קריאת שמע", "לפי המגן אברהם"],
+  sofZmanTfilla: ["סוף זמן תפילה", "לפי הגר״א"],
+  sofZmanTfillaMGA: ["סוף זמן תפילה", "לפי המגן אברהם"],
+  chatzot: ["חצות היום", "אמצע היום"],
+  minchaGedola: ["מנחה גדולה", ""],
+  minchaKetana: ["מנחה קטנה", ""],
+  plagHaMincha: ["פלג המנחה", ""],
+  sunset: ["שקיעת החמה", "שקיעת השמש"],
+  tzeit7083deg: ["צאת הכוכבים", "לפי שיטת החישוב המוצגת"]
 };
 
 let currentTimes = [];
@@ -25,7 +25,7 @@ function fmt(value) {
   const date = new Date(value);
   if (isNaN(date)) return null;
 
-  return new Intl.DateTimeFormat("fr-FR", {
+  return new Intl.DateTimeFormat("he-IL", {
     hour: "2-digit",
     minute: "2-digit",
     timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone || "Europe/Paris"
@@ -55,7 +55,7 @@ function render(data) {
 
   $("#times").innerHTML = currentTimes.length
     ? currentTimes.map(x => `
-      <div class="time-row">
+      <div class="time-row" dir="rtl">
         <div>
           <div class="time-name">${x.name}</div>
           <div class="time-desc">${x.desc}</div>
@@ -63,11 +63,11 @@ function render(data) {
         <div class="time-value">${x.time}</div>
       </div>
     `).join("")
-    : "<p>Les horaires reçus ne sont pas reconnus.</p>";
+    : "<p dir='rtl'>לא ניתן לזהות את הזמנים שהתקבלו.</p>";
 
   const next = currentTimes.find(x => x.stamp > Date.now());
 
-  $("#next-name").textContent = next ? next.name : "Aucun horaire restant";
+  $("#next-name").textContent = next ? next.name : "אין זמנים נוספים להיום";
   $("#next-time").textContent = next ? next.time : "—";
 
   scheduleWhileOpen();
@@ -86,11 +86,11 @@ async function load(lat, lon) {
 
   const url = "https://www.hebcal.com/zmanim?" + params;
 
-  $("#status").textContent = "Récupération des horaires…";
+  $("#status").textContent = "מעדכן את זמני היום…";
 
   try {
     const response = await fetch(url);
-    if (!response.ok) throw new Error("Erreur Hebcal");
+    if (!response.ok) throw new Error("Hebcal error");
 
     const data = await response.json();
 
@@ -103,8 +103,8 @@ async function load(lat, lon) {
 
     render(data);
 
-    $("#status").textContent = "Horaires actualisés.";
-    $("#place").textContent = "Position GPS";
+    $("#status").textContent = "הזמנים עודכנו בהצלחה.";
+    $("#place").textContent = "מיקום GPS";
 
   } catch (error) {
     const cached = localStorage.getItem("zmanim-cache");
@@ -113,17 +113,17 @@ async function load(lat, lon) {
       const saved = JSON.parse(cached);
       render(saved.data);
       $("#status").textContent =
-        "Hors connexion : derniers horaires enregistrés. Vérifiez leur date et leur position.";
+        "אין חיבור לאינטרנט. מוצגים הזמנים האחרונים שנשמרו. יש לבדוק את התאריך והמיקום.";
     } else {
       $("#status").textContent =
-        "Impossible de récupérer les horaires. Vérifiez la connexion et la localisation.";
+        "לא ניתן לקבל את הזמנים. יש לבדוק את החיבור ואת הגדרות המיקום.";
     }
   }
 }
 
 function gps() {
   if (!navigator.geolocation) {
-    $("#status").textContent = "Géolocalisation indisponible.";
+    $("#status").textContent = "שירות המיקום אינו זמין.";
     return;
   }
 
@@ -131,7 +131,7 @@ function gps() {
     position => load(position.coords.latitude, position.coords.longitude),
     () => {
       $("#status").textContent =
-        "Localisation refusée. Activez-la dans les réglages.";
+        "הגישה למיקום נדחתה. יש לאפשר גישה בהגדרות.";
     },
     {
       enableHighAccuracy: true,
@@ -155,7 +155,7 @@ document.querySelectorAll(".tab").forEach(button => {
   });
 });
 
-$("#today").textContent = new Intl.DateTimeFormat("fr-FR", {
+$("#today").textContent = new Intl.DateTimeFormat("he-IL", {
   weekday: "long",
   day: "numeric",
   month: "long",
@@ -167,14 +167,14 @@ let timers = [];
 
 $("#notify").addEventListener("click", async () => {
   if (!("Notification" in window)) {
-    alert("Notifications non prises en charge.");
+    alert("ההתראות אינן נתמכות במכשיר זה.");
     return;
   }
 
   const permission = await Notification.requestPermission();
   notifyAllowed = permission === "granted";
 
-  $("#notify").textContent = notifyAllowed ? "Autorisées" : "Réessayer";
+  $("#notify").textContent = notifyAllowed ? "ההתראות אושרו" : "נסה שוב";
   scheduleWhileOpen();
 });
 
@@ -191,8 +191,8 @@ function scheduleWhileOpen() {
 
     if (delay > 0 && delay < 86400000) {
       timers.push(setTimeout(() => {
-        new Notification("Mon Siddour · " + item.name, {
-          body: "Il est temps de consulter votre siddour."
+        new Notification("סידור תפילה · " + item.name, {
+          body: "הגיע הזמן לעיין בסידור התפילה."
         });
       }, delay));
     }
@@ -230,7 +230,7 @@ if (cached) {
   try {
     render(JSON.parse(cached).data);
     $("#status").textContent =
-      "Derniers horaires enregistrés — actualisation nécessaire.";
+      "הזמנים האחרונים נשמרו. יש לרענן כדי לקבל זמנים מעודכנים.";
   } catch (error) {}
 }
 
