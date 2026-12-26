@@ -585,6 +585,7 @@ let tehilimView="home";
 let activePsalmNumber=1;
 let activePsalmRef=null;
 let activePsalmLabel=null;
+let dailyReaderBounds=null;
 let tehilimDailyDateOffset=0;
 function getHebrewMonthDay(date=new Date()){
   try{
@@ -613,13 +614,27 @@ function showTehilimHome(){tehilimView="home";renderTehilim();}
 function openTehilimView(view){tehilimView=view;renderTehilim();}
 function openPsalm(number){
   activePsalmNumber=Number(number)||1;
+  activePsalmRef=null;activePsalmLabel=null;dailyReaderBounds=null;
+  tehilimView="reader";
+  renderTehilim();
+}
+function openDailyPsalm(number,min,max){
+  activePsalmNumber=Number(number)||1;
   activePsalmRef=null;activePsalmLabel=null;
+  dailyReaderBounds={min:Number(min),max:Number(max)};
   tehilimView="reader";
   renderTehilim();
 }
 function openPsalmRange(ref,label){
   activePsalmRef=ref;activePsalmLabel=label;activePsalmNumber=119;
+  dailyReaderBounds={min:119,max:119};
   tehilimView="reader";renderTehilim();
+}
+function navigateDailyPsalm(step){
+  if(!dailyReaderBounds)return;
+  const next=activePsalmNumber+step;
+  if(next<dailyReaderBounds.min||next>dailyReaderBounds.max)return;
+  openDailyPsalm(next,dailyReaderBounds.min,dailyReaderBounds.max);
 }
 async function renderTehilim(){
   const box=document.getElementById("tehilimContent");
@@ -643,7 +658,11 @@ async function renderTehilim(){
     const label=activePsalmLabel||("Tehilim "+activePsalmNumber);
     heading.innerHTML='<p class="eyebrow">תהילים · פרק '+activePsalmNumber+'</p><h2>'+label+'</h2><p class="note">Lecture du chapitre</p>';
     const fav=getTehilimFavorites().includes(activePsalmNumber);
-    box.innerHTML='<div class="card"><div class="tehilim-reader-actions"><button onclick="openPsalm('+Math.max(1,activePsalmNumber-1)+')" '+(activePsalmNumber===1?'disabled':'')+'>‹ Précédent</button><button onclick="toggleTehilimFavorite('+activePsalmNumber+')" id="tehilimFavoriteButton">'+(fav?'♥ Retirer des favoris':'♡ Ajouter aux favoris')+'</button><button onclick="openPsalm('+Math.min(150,activePsalmNumber+1)+')" '+(activePsalmNumber===150?'disabled':'')+'>Suivant ›</button></div><div id="psalmText" class="prayer-text">טעינה…</div></div>';
+    const readerMin=dailyReaderBounds?dailyReaderBounds.min:1;
+    const readerMax=dailyReaderBounds?dailyReaderBounds.max:150;
+    const previousDisabled=activePsalmNumber<=readerMin;
+    const nextDisabled=activePsalmNumber>=readerMax;
+    box.innerHTML='<div class="card"><div class="tehilim-reader-actions"><button onclick="'+(dailyReaderBounds?'navigateDailyPsalm(-1)':'openPsalm('+Math.max(1,activePsalmNumber-1)+')')+'" '+(previousDisabled?'disabled':'')+'>‹ Précédent</button><button onclick="toggleTehilimFavorite('+activePsalmNumber+')" id="tehilimFavoriteButton">'+(fav?'♥ Retirer des favoris':'♡ Ajouter aux favoris')+'</button><button onclick="'+(dailyReaderBounds?'navigateDailyPsalm(1)':'openPsalm('+Math.min(150,activePsalmNumber+1)+')')+'" '+(nextDisabled?'disabled':'')+'>Suivant ›</button></div><div id="psalmText" class="prayer-text">טעינה…</div></div>';
     try{document.getElementById("psalmText").textContent=await fetchSefariaText(activePsalmRef||("Psalms "+activePsalmNumber));}catch(e){document.getElementById("psalmText").textContent="Impossible de charger ce chapitre pour le moment.";}
     return;
   }
@@ -672,7 +691,7 @@ async function renderTehilim(){
     const rows=ranges.map(r=>{
       if(r.startsWith("119:")){const parts=r.split(":");const bounds=parts[1].split("-");return '<button class="tehilim-chapter-row" onclick="openPsalmRange(\'Psalms 119:'+bounds[0]+'-'+bounds[1]+'\',\'Tehilim 119 · versets '+bounds[0]+' à '+bounds[1]+'\')"><span>פרק קי״ט</span><strong>Chapitre 119 · versets '+bounds[0]+' à '+bounds[1]+'</strong><b>›</b></button>';}
       const parts=r.split("-");const a=Number(parts[0]),b=Number(parts[1]||parts[0]);
-      return Array.from({length:b-a+1},(_,i)=>'<button class="tehilim-chapter-row" onclick="openPsalm('+(a+i)+')"><span>פרק '+(a+i)+'</span><strong>Chapitre '+(a+i)+'</strong><b>›</b></button>').join("");
+      return Array.from({length:b-a+1},(_,i)=>'<button class="tehilim-chapter-row" onclick="openDailyPsalm('+(a+i)+','+a+','+b+')"><span>פרק '+(a+i)+'</span><strong>Chapitre '+(a+i)+'</strong><b>›</b></button>').join("");
     }).join("");
     box.innerHTML='<div class="tehilim-day-navigation">'+dayNavigation+'</div><div class="card"><p class="note">Répartition traditionnelle des Téhilim selon le jour du mois hébraïque. Dans un mois de 29 jours, les lectures des jours 29 et 30 sont réunies.</p><div class="tehilim-chapter-list">'+rows+'</div></div>';
     return;
