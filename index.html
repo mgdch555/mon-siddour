@@ -20,6 +20,7 @@ main{max-width:720px;margin:18px auto;padding:0 14px}
 .app-header .app-mark{font-family:"Times New Roman",serif;font-size:23px;font-weight:700}
 .app-header p{margin:2px 0;color:var(--muted);font-size:12px}
 .date-banner{background:linear-gradient(145deg,#172d63,#4052b0);color:#fff;border-radius:24px;padding:24px 21px;margin:8px 0 18px;box-shadow:0 12px 26px #172d4320}
+.date-banner{position:relative;padding-top:42px}.date-location{position:absolute;top:17px;right:19px;max-width:65%;font-size:12px;font-weight:650;color:#e3e8fb;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.date-location:before{content:"⌖";margin-right:5px;color:#f0d69b}
 .date-greeting{font-size:10px;letter-spacing:2px;opacity:.8;margin:0 0 10px}
 .date-banner h1{font-size:29px;margin:0 0 8px;letter-spacing:-.5px}
 .date-french{font-size:15px;margin:0;color:#e3e8fb;text-transform:capitalize}
@@ -129,6 +130,7 @@ footer{text-align:center;color:#92979c;font-size:12px;padding:18px}
 
 <section id="homePage">
   <div class="date-banner">
+    <div id="dateLocation" class="date-location">Localisation…</div>
     <p class="date-greeting">MON SIDDOUR</p>
     <h1>Bonjour François</h1>
     <p id="dateFrench" class="date-french">Chargement de la date…</p>
@@ -425,6 +427,21 @@ function displayTimes(times){
   document.getElementById("zmanim").innerHTML=html;
 }
 
+async function loadCityName(lat,lon){
+  const label=document.getElementById("dateLocation");
+  if(!label)return;
+  try{
+    const response=await fetch("https://api.bigdatacloud.net/data/reverse-geocode-client?latitude="+encodeURIComponent(lat)+"&longitude="+encodeURIComponent(lon)+"&localityLanguage=fr");
+    if(!response.ok)throw new Error("Géolocalisation indisponible");
+    const data=await response.json();
+    const city=data.city||data.locality||data.principalSubdivision||"Ville inconnue";
+    label.textContent=city;
+    label.title=city;
+  }catch(error){
+    label.textContent="Ville indisponible";
+  }
+}
+
 async function loadLocation(){
   const locationText=document.getElementById("location");
   locationText.textContent="Recherche de votre position...";
@@ -436,6 +453,7 @@ async function loadLocation(){
   navigator.geolocation.getCurrentPosition(async position=>{
     const lat=position.coords.latitude;
     const lon=position.coords.longitude;
+    loadCityName(lat,lon);
 
     try{
       const url="https://www.hebcal.com/zmanim?cfg=json&latitude="+
