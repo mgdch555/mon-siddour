@@ -201,18 +201,20 @@ footer{color:#a49a88;letter-spacing:1px;font-size:10px;text-transform:uppercase;
     <p id="dateHebrew" class="date-hebrew" dir="rtl">טוען תאריך עברי…</p>
   </div>
   <details class="home-panel prayer-panel" id="prayerPanel">
-    <summary class="home-panel-summary"><span class="panel-icon">✡</span><span class="panel-copy"><strong>Prières</strong><small>Cha'harit · Min'ha · Arvit · Téhilim</small></span><span class="panel-chevron">⌄</span></summary>
+    <summary class="home-panel-summary"><span class="panel-icon">✡</span><span class="panel-copy"><strong>Prières</strong><small>Cha'harit · Min'ha · Arvit</small></span><span class="panel-chevron">⌄</span></summary>
     <div class="home-panel-body">
       <p class="note">Choisis l'office que tu souhaites consulter.</p>
       <div class="prayer-nav">
         <button onclick="showPrayer('shacharit')"><span>שחרית</span><small>Cha'harit</small></button>
         <button onclick="showPrayer('mincha')"><span>מנחה</span><small>Min'ha</small></button>
         <button onclick="showPrayer('arvit')"><span>ערבית</span><small>Arvit</small></button>
-        <button onclick="showPrayer('tehilim')"><span>תהילים</span><small>Téhilim</small></button>
       </div>
       <div class="card prayer-result hidden" id="prayerContent"><p class="note">Choisis une prière ci-dessus.</p></div>
     </div>
   </details>
+  <button class="home-panel hours-home-button" type="button" onclick="showPage('tehilim')">
+    <span class="panel-icon">📖</span><span class="panel-copy"><strong>Téhilim</strong><small>Lire les 150 chapitres des Psaumes</small></span><span class="panel-chevron">›</span>
+  </button>
   <button class="home-panel hours-home-button" type="button" onclick="showPage('shabbat')">
     <span class="panel-icon">✡</span><span class="panel-copy"><strong>Horaires de Chabbat</strong><small>Allumage des bougies, paracha et Havdalah</small></span><span class="panel-chevron">›</span>
   </button>
@@ -244,14 +246,21 @@ footer{color:#a49a88;letter-spacing:1px;font-size:10px;text-transform:uppercase;
   </div>
 </section>
 
+<section id="tehilimPage" class="hidden">
+  <button class="back-button" onclick="showPage('home')">‹ Retour à l’accueil</button>
+  <div class="page-title"><p class="eyebrow">תהילים</p><h2>Téhilim</h2><p class="note">Choisis un chapitre parmi les 150 Psaumes.</p></div>
+  <div class="card" id="tehilimContent"><p class="status">Chargement des Téhilim…</p></div>
+</section>
+
 </main>
 
 <footer>Mon Siddour</footer>
 
 <script>
 function showPage(page){
-  const pages={home:"homePage",hours:"hoursPage",shabbat:"shabbatPage"};
+  const pages={home:"homePage",hours:"hoursPage",shabbat:"shabbatPage",tehilim:"tehilimPage"};
   Object.entries(pages).forEach(([key,id])=>document.getElementById(id).classList.toggle("hidden",key!==(page in pages?page:"home")));
+  if(page==="tehilim") renderTehilim();
   if(page==="prayers"){
     document.getElementById("homePage").classList.remove("hidden");
     const panel=document.getElementById("prayerPanel");
@@ -437,7 +446,8 @@ async function loadPrayerSection(details){
 }
 
 async function renderTehilim(){
-  const box = document.getElementById("prayerContent");
+  const box = document.getElementById("tehilimContent");
+  if(!box)return;
   box.innerHTML = '<h2>תהילים</h2><label for="psalmNumber" class="note">בחר פרק</label><select id="psalmNumber" style="width:100%;padding:12px;margin:10px 0;border-radius:8px;font-size:17px;direction:rtl">' +
     Array.from({length:150},(_,i)=>'<option value="'+(i+1)+'">פרק '+(i+1)+'</option>').join("") +
     '</select><div id="psalmText" class="prayer-text">בחר פרק להצגה</div><p class="note">הפרקים נטענים לפי בחירה מספריא.</p>';
