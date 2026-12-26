@@ -149,6 +149,9 @@ footer{text-align:center;color:#92979c;font-size:12px;padding:18px}
       <div class="card prayer-result hidden" id="prayerContent"><p class="note">Choisis une prière ci-dessus.</p></div>
     </div>
   </details>
+  <button class="home-panel hours-home-button" type="button" onclick="showPage('shabbat')">
+    <span class="panel-icon">✡</span><span class="panel-copy"><strong>Horaires de Chabbat</strong><small>Allumage des bougies, paracha et Havdalah</small></span><span class="panel-chevron">›</span>
+  </button>
   <button class="home-panel hours-home-button" type="button" onclick="showPage('hours')">
     <span class="panel-icon">◷</span><span class="panel-copy"><strong>Horaires</strong><small>Consulter tous les horaires du jour et de Chabbat</small></span><span class="panel-chevron">›</span>
   </button>
@@ -166,13 +169,25 @@ footer{text-align:center;color:#92979c;font-size:12px;padding:18px}
   </div>
 </section>
 
+<section id="shabbatPage" class="hidden">
+  <button class="back-button" onclick="showPage('home')">‹ Retour à l’accueil</button>
+  <div class="page-title"><p class="eyebrow">שבת שלום</p><h2>Horaires de Chabbat</h2><p class="note">Les horaires du prochain Chabbat selon ta position géographique.</p></div>
+  <div class="card">
+    <p id="shabbatLocation" class="status">En attente de la localisation…</p>
+    <button class="refresh-location" onclick="loadLocation()">Actualiser ma position</button>
+    <div id="shabbatFull"><p class="status">Les horaires seront affichés après détection de ta position.</p></div>
+    <p class="note">Horaires fournis par Hebcal. L'allumage est calculé 18 minutes avant le coucher du soleil ; la Havdalah est calculée à la tombée de la nuit (8,5°). Vérifie les usages de ta communauté pour les horaires suivis.</p>
+  </div>
+</section>
+
 </main>
 
 <footer>Mon Siddour</footer>
 
 <script>
 function showPage(page){
-  ["homePage","hoursPage"].forEach(id=>document.getElementById(id).classList.toggle("hidden",id!==(page==="hours"?"hoursPage":"homePage")));
+  const pages={home:"homePage",hours:"hoursPage",shabbat:"shabbatPage"};
+  Object.entries(pages).forEach(([key,id])=>document.getElementById(id).classList.toggle("hidden",key!==(page in pages?page:"home")));
   if(page==="prayers"){
     document.getElementById("homePage").classList.remove("hidden");
     const panel=document.getElementById("prayerPanel");
@@ -464,6 +479,8 @@ async function loadLocation(){
       const data=await response.json();
 
       locationText.textContent="Position détectée · Horaires locaux";
+      const shabbatLocation=document.getElementById("shabbatLocation");
+      if(shabbatLocation)shabbatLocation.textContent="Position détectée · Horaires calculés pour ta ville";
       displayTimes(data.times);
       loadTodayDate(data.times.sunset);
       loadShabbat(lat,lon);
@@ -492,19 +509,20 @@ async function loadShabbat(lat,lon){
     if(!response.ok)throw new Error("Erreur Chabbat");
     const data=await response.json();
 
-    let html="";
+    let candles="",havdalah="",parasha="";
     (data.items||[]).forEach(item=>{
-      if(item.category==="candles"){
-        html+='<div class="time"><span>Entrée de Chabbat</span><strong>'+
-          formatTime(item.date)+'</strong></div>';
-      }
-      if(item.category==="havdalah"){
-        html+='<div class="time"><span>Sortie de Chabbat</span><strong>'+
-          formatTime(item.date)+'</strong></div>';
-      }
+      if(item.category==="candles")candles=item.date;
+      if(item.category==="havdalah")havdalah=item.date;
+      if(item.category==="parashat")parasha=item.title||item.hebrew||"Paracha de la semaine";
     });
-
-    box.innerHTML=html||'<p class="status">Horaires de Chabbat indisponibles.</p>';
+    let html="";
+    if(candles)html+='<div class="time"><span>🕯️ Allumage des bougies · vendredi</span><strong>'+formatTime(candles)+'</strong></div>';
+    if(parasha)html+='<div class="time"><span>📖 Paracha</span><strong>'+escapeHtml(parasha)+'</strong></div>';
+    if(havdalah)html+='<div class="time"><span>✨ Havdalah · samedi soir</span><strong>'+formatTime(havdalah)+'</strong></div>';
+    const full=document.getElementById("shabbatFull");
+    const fullHtml=html||'<p class="status">Horaires de Chabbat indisponibles.</p>';
+    if(full)full.innerHTML=fullHtml;
+    box.innerHTML=fullHtml;
   }catch(error){
     box.innerHTML='<p class="status">Impossible de charger les horaires de Chabbat.</p>';
   }
