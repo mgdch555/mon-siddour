@@ -337,18 +337,9 @@ body.reading-mode #prayerContent .guide-step{border-color:#eee}
   </section>
 
   <div class="home-shortcuts-grid">
-    <details class="home-panel prayer-panel shortcut-card" id="prayerPanel">
-      <summary class="home-panel-summary shortcut-summary"><span class="panel-icon">✡</span><span class="panel-copy"><strong>Prières</strong><small>Cha'harit · Min'ha · Arvit</small></span><span class="panel-chevron">⌄</span></summary>
-      <div class="home-panel-body">
-        <p class="note">Choisis l'office que tu souhaites consulter.</p>
-        <div class="prayer-nav">
-          <button onclick="showPrayer('shacharit')"><span>שחרית</span><small>Cha'harit</small></button>
-          <button onclick="showPrayer('mincha')"><span>מנחה</span><small>Min'ha</small></button>
-          <button onclick="showPrayer('arvit')"><span>ערבית</span><small>Arvit</small></button>
-        </div>
-        <div class="card prayer-result hidden" id="prayerContent"><p class="note">Choisis une prière ci-dessus.</p></div>
-      </div>
-    </details>
+    <button class="home-panel hours-home-button shortcut-card" type="button" onclick="showPage('prayers')">
+      <span class="panel-icon">✡</span><span class="panel-copy"><strong>Prières</strong><small>Cha'harit · Min'ha · Arvit</small></span><span class="panel-chevron">↗</span>
+    </button>
     <button class="home-panel hours-home-button shortcut-card" type="button" onclick="showPage('tehilim')">
       <span class="panel-icon">📖</span><span class="panel-copy"><strong>Téhilim</strong><small>Les 150 chapitres des Psaumes</small></span><span class="panel-chevron">↗</span>
     </button>
@@ -359,6 +350,17 @@ body.reading-mode #prayerContent .guide-step{border-color:#eee}
       <span class="panel-icon">◷</span><span class="panel-copy"><strong>Zmanim</strong><small>Tous les horaires du jour</small></span><span class="panel-chevron">↗</span>
     </button>
   </div>
+</section>
+
+<section id="prayersPage" class="hidden">
+  <button class="back-button" onclick="showPage('home')">‹ Retour à l’accueil</button>
+  <div class="page-title"><p class="eyebrow">סדר התפילה</p><h2>Les prières</h2><p class="note">Choisis l’office que tu souhaites consulter.</p></div>
+  <div class="prayer-nav">
+    <button onclick="showPrayer('shacharit')"><span>שחרית</span><small>Cha'harit</small></button>
+    <button onclick="showPrayer('mincha')"><span>מנחה</span><small>Min'ha</small></button>
+    <button onclick="showPrayer('arvit')"><span>ערבית</span><small>Arvit</small></button>
+  </div>
+  <div class="card prayer-result" id="prayerContent"><p class="note">Choisis une prière ci-dessus.</p></div>
 </section>
 
 <section id="hoursPage" class="hidden">
@@ -405,15 +407,9 @@ body.reading-mode #prayerContent .guide-step{border-color:#eee}
 
 <script>
 function showPage(page){
-  const pages={home:"homePage",hours:"hoursPage",shabbat:"shabbatPage",tehilim:"tehilimPage"};
+  const pages={home:"homePage",prayers:"prayersPage",hours:"hoursPage",shabbat:"shabbatPage",tehilim:"tehilimPage"};
   Object.entries(pages).forEach(([key,id])=>document.getElementById(id).classList.toggle("hidden",key!==(page in pages?page:"home")));
   if(page==="tehilim") renderTehilim();
-  if(page==="prayers"){
-    document.getElementById("homePage").classList.remove("hidden");
-    const panel=document.getElementById("prayerPanel");
-    if(panel)panel.open=true;
-    showLastPrayerShortcut();
-  }
   window.scrollTo({top:0,behavior:"smooth"});
 }
 
@@ -573,6 +569,7 @@ function escapeHtml(value){
 }
 
 async function showPrayer(name){
+  showPage("prayers");
   const box = document.getElementById("prayerContent");
   if(!box)return;
   box.classList.remove("hidden");
