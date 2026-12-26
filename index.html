@@ -275,6 +275,33 @@ footer{color:#a49a88;letter-spacing:1px;font-size:10px;text-transform:uppercase;
 .tehilim-day-navigation{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 12px}
 .tehilim-day-nav{border:1px solid #e6dac5;border-radius:12px;padding:10px 12px;background:#f1ebdf;color:#20364a;font-weight:650;font-size:13px}
 .tehilim-today-nav{background:#20364a;border-color:#20364a;color:#fff}
+
+/* Prayer reader: clean, calm and easy to scan */
+#prayerContent{padding:18px 14px 22px;background:var(--surface);border:1px solid var(--line);border-radius:20px;box-shadow:0 5px 20px #172d4308}
+.prayer-heading{padding:12px 8px 20px;margin-bottom:8px;border-bottom:1px solid var(--line)}
+.prayer-heading .eyebrow{letter-spacing:2.2px;font-weight:750}
+.prayer-heading h2{font-size:36px;color:var(--ink);line-height:1.2;margin:2px 0 7px}
+.prayer-heading .note{font-size:14px}
+.guide-intro{background:#f7f4ed;border:1px solid #eee6d8;border-radius:12px;padding:12px 14px;margin:16px 0;color:#586575;font-size:13px;line-height:1.6}
+#prayerContent .progress-line{height:4px;margin:16px 2px 14px;background:#eee9df}
+#prayerContent .reading-list{gap:9px}
+#prayerContent .guide-step{border:1px solid #e8e1d5;border-radius:14px;background:#fff;box-shadow:0 2px 7px #172d4306;transition:border-color .2s,box-shadow .2s}
+#prayerContent .guide-step[open]{border-color:#cdbb96;box-shadow:0 4px 14px #172d430d}
+#prayerContent .guide-step summary{min-height:64px;padding:13px 15px;gap:13px}
+#prayerContent .reading-number{flex-basis:29px;height:29px;background:#f1ece2;color:#8a7043;font-weight:750}
+#prayerContent .guide-step[open] .reading-number{background:var(--ink);color:#fff}
+#prayerContent .guide-step-he{font-size:20px;color:var(--ink);line-height:1.35}
+#prayerContent .guide-step-fr{font-size:13px;color:#7a838c;margin-top:4px}
+#prayerContent .guide-step summary:after{font-size:19px;color:var(--gold);margin-left:0}
+#prayerContent .prayer-section-text{padding:22px 18px 26px;background:#fffefa;border-top:1px solid #f0ece4;font-size:var(--prayer-font-size,29px);line-height:2.15;white-space:pre-wrap;text-align:right;direction:rtl;color:#172d43;overflow-wrap:anywhere}
+#prayerContent .reader-tools{position:relative;gap:9px;background:#f7f4ed;border:1px solid #eee6d8;border-radius:13px;padding:12px;margin-bottom:14px}
+#prayerContent .reader-tools button{border-radius:9px;padding:9px 12px;font-size:12px}
+#prayerContent .reader-tools label{font-weight:650}
+#prayerContent>.note:last-child{padding:0 4px;line-height:1.6}
+body.reading-mode #prayerContent{background:#fff;border:0}
+body.reading-mode #prayerContent .guide-step{border-color:#eee}
+@media(max-width:390px){#prayerContent{padding:14px 10px}.prayer-heading h2{font-size:32px}#prayerContent .guide-step summary{padding:12px 11px}.prayer-section-text{padding:18px 13px 22px}}
+
 </style>
 </head>
 
@@ -554,7 +581,7 @@ async function showPrayer(name){
   if(!collection) return;
   try{localStorage.setItem("monSiddourLastPrayer",name);}catch(e){}
   let html = '<div class="reader-tools"><label>Taille du texte<input aria-label="Taille du texte" type="range" min="22" max="40" value="29" oninput="setPrayerFontSize(this.value)"></label><button type="button" onclick="toggleReadingMode()">Mode lecture</button><button type="button" onclick="closePrayerSections()">Tout replier</button></div><div class="prayer-heading"><p class="eyebrow">סדר התפילה</p><h2>' + collection.title + '</h2><p class="note">' + collection.intro + '</p></div>';
-  html += '<div class="guide-intro">Les textes hébreux sont chargés directement depuis la bibliothèque Sefaria. Ouvre une partie pour afficher le texte hébreu intégral disponible. Les textes sont chargés depuis Sefaria ; les passages non disponibles dans leur bibliothèque sont signalés clairement.</div>';
+  html += '<div class="guide-intro">Ton office, étape par étape. Appuie sur une rubrique pour afficher son texte hébreu, puis replie-la quand tu as terminé.</div>';
   html += '<div class="progress-line"><span id="prayerProgress"></span></div><div class="reading-list">';
   collection.sections.forEach((section,i) => {
     html += '<details class="guide-step" ontoggle="loadPrayerSection(this);updatePrayerProgress()"><summary><span class="reading-number">' + (i+1) + '</span><span style="flex:1"><span class="guide-step-he">' + section[0] + '</span><span class="guide-step-fr">' + section[1] + '</span></span></summary><div class="prayer-section-text prayer-text" data-ref="' + escapeHtml(section[2]) + '">Ouvre cette rubrique pour charger le texte hébreu.</div></details>';
