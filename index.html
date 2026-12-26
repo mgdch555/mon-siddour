@@ -572,6 +572,8 @@ async function loadPrayerSection(details){
 
 let tehilimView="home";
 let activePsalmNumber=1;
+let activePsalmRef=null;
+let activePsalmLabel=null;
 let tehilimDailyDateOffset=0;
 function getHebrewMonthDay(date=new Date()){
   try{
@@ -600,8 +602,13 @@ function showTehilimHome(){tehilimView="home";renderTehilim();}
 function openTehilimView(view){tehilimView=view;renderTehilim();}
 function openPsalm(number){
   activePsalmNumber=Number(number)||1;
+  activePsalmRef=null;activePsalmLabel=null;
   tehilimView="reader";
   renderTehilim();
+}
+function openPsalmRange(ref,label){
+  activePsalmRef=ref;activePsalmLabel=label;activePsalmNumber=119;
+  tehilimView="reader";renderTehilim();
 }
 async function renderTehilim(){
   const box=document.getElementById("tehilimContent");
@@ -622,10 +629,11 @@ async function renderTehilim(){
   back.textContent="‹ Retour aux Téhilim";
   back.onclick=showTehilimHome;
   if(tehilimView==="reader"){
-    heading.innerHTML='<p class="eyebrow">תהילים · פרק '+activePsalmNumber+'</p><h2>Tehilim '+activePsalmNumber+'</h2><p class="note">Lecture du chapitre</p>';
+    const label=activePsalmLabel||("Tehilim "+activePsalmNumber);
+    heading.innerHTML='<p class="eyebrow">תהילים · פרק '+activePsalmNumber+'</p><h2>'+label+'</h2><p class="note">Lecture du chapitre</p>';
     const fav=getTehilimFavorites().includes(activePsalmNumber);
     box.innerHTML='<div class="card"><div class="tehilim-reader-actions"><button onclick="openPsalm('+Math.max(1,activePsalmNumber-1)+')" '+(activePsalmNumber===1?'disabled':'')+'>‹ Précédent</button><button onclick="toggleTehilimFavorite('+activePsalmNumber+')" id="tehilimFavoriteButton">'+(fav?'♥ Retirer des favoris':'♡ Ajouter aux favoris')+'</button><button onclick="openPsalm('+Math.min(150,activePsalmNumber+1)+')" '+(activePsalmNumber===150?'disabled':'')+'>Suivant ›</button></div><div id="psalmText" class="prayer-text">טעינה…</div></div>';
-    try{document.getElementById("psalmText").textContent=await fetchSefariaText("Psalms "+activePsalmNumber);}catch(e){document.getElementById("psalmText").textContent="Impossible de charger ce chapitre pour le moment.";}
+    try{document.getElementById("psalmText").textContent=await fetchSefariaText(activePsalmRef||("Psalms "+activePsalmNumber));}catch(e){document.getElementById("psalmText").textContent="Impossible de charger ce chapitre pour le moment.";}
     return;
   }
   if(tehilimView==="daily"){
@@ -633,13 +641,29 @@ async function renderTehilim(){
     dailyDate.setDate(dailyDate.getDate()-tehilimDailyDateOffset);
     const day=getHebrewMonthDay(dailyDate);
     const dates=getTehilimDateLabels(dailyDate);
-    const start=Math.floor((day-1)*150/30)+1;
-    const end=Math.floor(day*150/30);
-    heading.innerHTML='<p class="eyebrow">סדר תהילים</p><h2>Téhilim du jour</h2><p class="note tehilim-date-hebrew" dir="rtl">'+dates.hebrew+'</p><p class="note tehilim-date-french">'+dates.french+'</p><p class="note">Jour '+day+' du mois hébraïque · Chapitres '+start+' à '+end+'</p>';
+    const monthLength=new Intl.DateTimeFormat("en-u-ca-hebrew",{month:"long",year:"numeric"}).format(dailyDate);
+    const hebrewYearMonth=monthLength;
+    const nextMonthDate=new Date(dailyDate);nextMonthDate.setDate(nextMonthDate.getDate()+1);
+    const monthDaysChanged=new Intl.DateTimeFormat("en-u-ca-hebrew",{month:"long",year:"numeric"}).format(nextMonthDate)!==hebrewYearMonth;
+    const is29DayMonth=monthDaysChanged&&day===29;
+    const dailyRanges=[
+      ["1-9"],["10-17"],["18-22"],["23-28"],["29-34"],["35-38"],["39-43"],["44-48"],["49-54"],["55-59"],
+      ["60-65"],["66-68"],["69-71"],["72-76"],["77-78"],["79-82"],["83-87"],["88-89"],["90-96"],["97-103"],
+      ["104-105"],["106-107"],["108-112"],["113-118"],["119:1-96"],["119:97-176"],["120-134"],["135-139"],["140-144"],["145-150"]
+    ];
+    let ranges=day===29&&is29DayMonth?["140-150"]:(dailyRanges[day-1]||[]);
+    const displayRanges=ranges.map(r=>r==="119:1-96"?"119, versets 1 à 96":r==="119:97-176"?"119, versets 97 à 176":"Psaumes "+r);
+    const dailyChapterCount=ranges.length===1&&ranges[0].startsWith("119:")?1:ranges.length;
+    heading.innerHTML='<p class="eyebrow">סדר תהילים</p><h2>Téhilim du jour</h2><p class="note tehilim-date-hebrew" dir="rtl">'+dates.hebrew+'</p><p class="note tehilim-date-french">'+dates.french+'</p><p class="note">Jour '+day+' du mois hébraïque · '+displayRanges.join(" · ")+'</p>';
     const dayNavigation='<button class="tehilim-day-nav" onclick="showPreviousTehilimDay()">‹ Veille</button>'+
       (tehilimDailyDateOffset!==0?'<button class="tehilim-day-nav tehilim-today-nav" onclick="showCurrentTehilimDay()">Aujourd’hui</button>':'')+
       '<button class="tehilim-day-nav" onclick="showNextTehilimDay()">Lendemain ›</button>';
-    box.innerHTML='<div class="tehilim-day-navigation">'+dayNavigation+'</div><div class="card"><p class="note">Lecture quotidienne répartie sur un cycle de 30 jours, selon le jour du mois hébraïque.</p><div class="tehilim-chapter-list">'+Array.from({length:end-start+1},(_,i)=>'<button class="tehilim-chapter-row" onclick="openPsalm('+(start+i)+')"><span>פרק '+(start+i)+'</span><strong>Chapitre '+(start+i)+'</strong><b>›</b></button>').join("")+'</div></div>';
+    const rows=ranges.map(r=>{
+      if(r.startsWith("119:")){const parts=r.split(":");const bounds=parts[1].split("-");return '<button class="tehilim-chapter-row" onclick="openPsalmRange(\'Psalms 119:'+bounds[0]+'-'+bounds[1]+'\',\'Tehilim 119 · versets '+bounds[0]+' à '+bounds[1]+'\')"><span>פרק קי״ט</span><strong>Chapitre 119 · versets '+bounds[0]+' à '+bounds[1]+'</strong><b>›</b></button>';}
+      const parts=r.split("-");const a=Number(parts[0]),b=Number(parts[1]||parts[0]);
+      return Array.from({length:b-a+1},(_,i)=>'<button class="tehilim-chapter-row" onclick="openPsalm('+(a+i)+')"><span>פרק '+(a+i)+'</span><strong>Chapitre '+(a+i)+'</strong><b>›</b></button>').join("");
+    }).join("");
+    box.innerHTML='<div class="tehilim-day-navigation">'+dayNavigation+'</div><div class="card"><p class="note">Répartition traditionnelle des Téhilim selon le jour du mois hébraïque. Dans un mois de 29 jours, les lectures des jours 29 et 30 sont réunies.</p><div class="tehilim-chapter-list">'+rows+'</div></div>';
     return;
   }
   const numbers=tehilimView==="favorites"?getTehilimFavorites():Array.from({length:150},(_,i)=>i+1);
