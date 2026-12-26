@@ -119,7 +119,72 @@ h3{color:var(--gold);font-size:17px}
 .status{font-size:14px;color:#666;line-height:1.5}
 footer{text-align:center;color:#92979c;font-size:12px;padding:18px}
 @media(min-width:600px){header{padding-left:max(24px,calc((100% - 680px)/2));}main{padding:0 20px}.prayer-section-text{font-size:30px}}
-.shabbat-list-heading{display:flex;flex-direction:column;gap:4px;margin:18px 0 12px;color:var(--ink)}.shabbat-list-heading strong{font-size:19px}.shabbat-list-heading span{font-size:12px;color:var(--muted)}.shabbat-week-list{display:grid;gap:13px}.shabbat-week-card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px;box-shadow:0 3px 10px #172d4308}.shabbat-week-head{display:flex;flex-direction:column;gap:8px;padding-bottom:8px;border-bottom:1px solid var(--line)}.shabbat-week-head small{display:block;color:var(--gold);font-size:10px;font-weight:750;letter-spacing:1.3px;margin-bottom:4px}.shabbat-week-head strong{display:block;color:var(--ink);font-size:15px;text-transform:capitalize}.shabbat-week-parasha{align-self:flex-start;border-radius:20px;background:#f7f3e9;color:#8d713e;padding:5px 10px;font-size:12px;font-weight:700}</style>
+.shabbat-list-heading{display:flex;flex-direction:column;gap:4px;margin:18px 0 12px;color:var(--ink)}.shabbat-list-heading strong{font-size:19px}.shabbat-list-heading span{font-size:12px;color:var(--muted)}.shabbat-week-list{display:grid;gap:13px}.shabbat-week-card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px;box-shadow:0 3px 10px #172d4308}.shabbat-week-head{display:flex;flex-direction:column;gap:8px;padding-bottom:8px;border-bottom:1px solid var(--line)}.shabbat-week-head small{display:block;color:var(--gold);font-size:10px;font-weight:750;letter-spacing:1.3px;margin-bottom:4px}.shabbat-week-head strong{display:block;color:var(--ink);font-size:15px;text-transform:capitalize}.shabbat-week-parasha{align-self:flex-start;border-radius:20px;background:#f7f3e9;color:#8d713e;padding:5px 10px;font-size:12px;font-weight:700}
+/* Premium visual refresh */
+:root{--ink:#14283d;--ink-soft:#405469;--gold:#b89555;--paper:#f5f2eb;--surface:#fffefa;--line:#e9e2d5;--muted:#858b91}
+body{background:var(--paper);color:#293744;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",sans-serif;padding-bottom:30px;-webkit-font-smoothing:antialiased}
+.app-header{padding:24px 20px 17px;background:transparent;color:var(--ink);box-shadow:none;text-align:center}
+.app-header .app-mark{font-family:"Times New Roman",serif;font-size:27px;letter-spacing:1.5px;color:var(--ink)}
+.app-header p{font-size:10px;letter-spacing:3px;text-transform:uppercase;color:#9a845e;margin-top:5px}
+main{max-width:680px;margin:0 auto;padding:0 18px}
+.date-banner{margin:8px 0 22px;padding:48px 24px 25px;border:1px solid #34485b;border-radius:26px;background:radial-gradient(ellipse at 90% 0%,#40566a 0%,transparent 46%),linear-gradient(145deg,#102438,#1b344a 68%,#263d50);box-shadow:0 16px 34px #14283d24;overflow:hidden}
+.date-banner:after{content:"✧";display:block;position:absolute;right:24px;bottom:15px;color:#c5a66c55;font-size:62px;line-height:1}
+.date-location{top:17px;right:20px;color:#e5d7b8;font-size:11px;letter-spacing:.3px}
+.date-greeting{font-size:10px;letter-spacing:2.8px;color:#d4bd91;opacity:1}
+.date-banner h1{font-family:"Times New Roman",serif;font-size:34px;font-weight:500;letter-spacing:.1px}
+.date-french{font-size:14px;color:#d8e0e5}
+.date-hebrew{font-size:25px;color:#e6cf9e;margin-top:13px}
+.home-panel{border:1px solid #e8e1d5;border-radius:22px;background:var(--surface);box-shadow:0 7px 22px #14283d0a;margin-bottom:14px;transition:transform .2s,box-shadow .2s}
+.home-panel-summary{padding:19px;min-height:92px}
+.panel-icon{width:50px;height:50px;border-radius:17px;background:#edf0f1;color:#203b52;font-size:23px}
+.hours-panel .panel-icon{background:#f4eee2;color:#a8874f}
+.panel-copy strong,.hours-home-button .panel-copy strong{font-family:"Times New Roman",serif;font-size:22px;font-weight:600;letter-spacing:.1px}
+.panel-copy small,.hours-home-button .panel-copy small{font-size:12px;line-height:1.45;color:#8b9094}
+.panel-chevron{font-size:24px;color:#b29a6e}
+.home-panel-body{padding:0 18px 19px;border-top:1px solid #f0ece4}
+.home-panel-body>.note{margin:16px 0 12px}
+.prayer-nav{gap:10px;margin:12px 0 0}
+.prayer-nav button{background:#f7f5ef;border:1px solid #eee8dc;border-radius:16px;min-height:92px;padding:13px 8px;color:var(--ink);transition:background .2s,border-color .2s,transform .2s}
+.prayer-nav button:active{transform:scale(.98);background:#eee7d9}
+.prayer-nav button span{font-family:"Times New Roman",serif;font-size:26px;color:#203b52}
+.prayer-nav button small{font-size:11px;letter-spacing:.2px;color:#8c826f}
+.hours-home-button{width:100%;padding:17px 19px;min-height:91px}
+.hours-home-button .panel-icon{background:#f4eee2;color:#a8874f}
+.hours-home-button:last-of-type .panel-icon{background:#edf0f1;color:#203b52}
+.back-button{font-size:14px;color:#7b6a4d;padding:8px 0 17px}
+.page-title{padding:9px 2px 15px}
+.page-title h2{font-family:"Times New Roman",serif;font-weight:500;font-size:31px;letter-spacing:.1px}
+.eyebrow{letter-spacing:2.2px;color:#a8874f}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:21px;padding:19px;box-shadow:0 7px 20px #14283d09}
+.action{background:var(--ink);border-radius:14px}
+.refresh-location{background:#f5f1e8;border:1px solid #e8dfce;color:#806a43;border-radius:12px}
+.zman-group{background:#f7f5ef;border-radius:17px;border:1px solid #eee8dc}
+.zman-group-title{color:#8e7955}
+.zman-row{border-bottom-color:#ebe6dc}
+.zman-name,.zman-time{color:#4b5a68}
+.zman-row.is-next{background:#edf1f2}
+.zman-row.is-next .zman-name,.zman-row.is-next .zman-time{color:#14283d}
+.zman-dot,.zman-row.is-next .zman-dot{background:#b89555}
+.next-zman{background:radial-gradient(ellipse at 100% 0%,#526879,transparent 55%),linear-gradient(135deg,#102438,#203b52);border:1px solid #344b5e;border-radius:21px}
+.next-zman-time{color:#e6cf9e}
+.shabbat-week-card{border:1px solid #e8e1d5;border-radius:18px;background:var(--surface);box-shadow:0 5px 16px #14283d08;padding:16px}
+.shabbat-week-head{border-color:#eee8dc}
+.shabbat-week-head small{color:#a8874f;letter-spacing:1.7px}
+.shabbat-week-head strong{font-family:"Times New Roman",serif;font-size:17px;font-weight:600}
+.shabbat-week-parasha{background:#f5f0e5;color:#8c7041}
+.time{border-color:#eee9e0}
+.guide-intro{background:#f7f4ed;border-color:#ebe3d5;border-radius:15px}
+.guide-step{border-color:#e9e2d7;border-radius:16px;box-shadow:none}
+.guide-step summary{padding:16px}
+.reading-number,.step-number{background:#203b52;color:#e8d7b4}
+.guide-step-he{font-size:23px}
+.prayer-section-text,.prayer-text{color:#182d42;line-height:2.15}
+.reader-tools{background:#f7f4ed;border-color:#ebe3d5;border-radius:15px}
+.reader-tools button{border-color:#e7dfd1;color:#6e5935}
+footer{color:#a49a88;letter-spacing:1px;font-size:10px;text-transform:uppercase;padding:24px}
+@media(min-width:600px){main{padding:0 22px}.date-banner{padding:52px 30px 29px}}
+
+</style>
 </head>
 
 <body>
