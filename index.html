@@ -229,6 +229,26 @@ footer{color:#a49a88;letter-spacing:1px;font-size:10px;text-transform:uppercase;
 .prayer-focus-limit{border-left:1px solid #ffffff30;padding-left:12px}
 .prayer-focus-countdown{margin:9px 0 0 79px;font-size:12px;font-weight:650;letter-spacing:.3px;color:#d5dfe5;font-variant-numeric:tabular-nums}
 @media(max-width:370px){.prayer-focus-times,.prayer-focus-countdown{margin-left:60px}.prayer-focus-times{gap:8px}.prayer-focus-timebox .prayer-focus-time{font-size:25px}.prayer-focus-countdown{font-size:11px}}
+
+/* Accès rapides : quatre cartes coordonnées en beige */
+.home-shortcuts-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;margin:0 0 18px}
+.home-shortcuts-grid .shortcut-card{box-sizing:border-box;width:100%;min-width:0;min-height:145px;margin:0;padding:0;background:#f1ebdf;border:1px solid #e6dac5;border-radius:20px;box-shadow:0 5px 15px #172d4308;color:#20364a;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;text-align:left;overflow:hidden}
+.home-shortcuts-grid .shortcut-summary{position:relative;min-height:145px;height:100%;box-sizing:border-box;padding:15px 13px;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:10px}
+.home-shortcuts-grid .panel-icon{width:42px;height:42px;flex:0 0 42px;border-radius:13px;background:#e6dcc9;color:#967744;font-size:23px}
+.home-shortcuts-grid .panel-copy{display:grid;gap:4px;width:100%;flex:1}
+.home-shortcuts-grid .panel-copy strong{font-family:"Times New Roman",serif;font-size:19px;color:#20364a;line-height:1.15}
+.home-shortcuts-grid .panel-copy small{font-size:11px;line-height:1.35;color:#766d60}
+.home-shortcuts-grid .panel-chevron{position:absolute;right:13px;top:24px;color:#967744;font-size:21px}
+.home-shortcuts-grid .hours-home-button{position:relative;padding:15px 13px;gap:10px}
+.home-shortcuts-grid .hours-home-button .panel-copy{padding-right:7px}
+.home-shortcuts-grid .hours-home-button .panel-chevron{position:absolute;right:13px;top:23px;color:#967744;font-size:21px}
+.home-shortcuts-grid .shortcut-card:active{transform:scale(.985)}
+.home-shortcuts-grid .prayer-panel[open]{grid-column:1/-1}
+.home-shortcuts-grid .prayer-panel[open] .shortcut-summary{min-height:105px;flex-direction:row;align-items:center}
+.home-shortcuts-grid .prayer-panel[open] .home-panel-body{width:100%;box-sizing:border-box}
+.home-shortcuts-grid .prayer-nav button{background:#e8dfd0;border-color:#ded1bb}
+.home-shortcuts-grid .prayer-nav button small{color:#766d60}
+@media(max-width:350px){.home-shortcuts-grid{gap:8px}.home-shortcuts-grid .shortcut-summary,.home-shortcuts-grid .hours-home-button{padding:12px 10px}.home-shortcuts-grid .panel-copy strong{font-size:17px}}
 </style>
 </head>
 
@@ -263,27 +283,29 @@ footer{color:#a49a88;letter-spacing:1px;font-size:10px;text-transform:uppercase;
     <button class="prayer-focus-reset" type="button" onclick="resetPrayerTracking()" aria-label="Réinitialiser le suivi des prières">↺ Réinitialiser</button>
   </section>
 
-  <details class="home-panel prayer-panel" id="prayerPanel">
-    <summary class="home-panel-summary"><span class="panel-icon">✡</span><span class="panel-copy"><strong>Prières</strong><small>Cha'harit · Min'ha · Arvit</small></span><span class="panel-chevron">⌄</span></summary>
-    <div class="home-panel-body">
-      <p class="note">Choisis l'office que tu souhaites consulter.</p>
-      <div class="prayer-nav">
-        <button onclick="showPrayer('shacharit')"><span>שחרית</span><small>Cha'harit</small></button>
-        <button onclick="showPrayer('mincha')"><span>מנחה</span><small>Min'ha</small></button>
-        <button onclick="showPrayer('arvit')"><span>ערבית</span><small>Arvit</small></button>
+  <div class="home-shortcuts-grid">
+    <details class="home-panel prayer-panel shortcut-card" id="prayerPanel">
+      <summary class="home-panel-summary shortcut-summary"><span class="panel-icon">✡</span><span class="panel-copy"><strong>Prières</strong><small>Cha'harit · Min'ha · Arvit</small></span><span class="panel-chevron">⌄</span></summary>
+      <div class="home-panel-body">
+        <p class="note">Choisis l'office que tu souhaites consulter.</p>
+        <div class="prayer-nav">
+          <button onclick="showPrayer('shacharit')"><span>שחרית</span><small>Cha'harit</small></button>
+          <button onclick="showPrayer('mincha')"><span>מנחה</span><small>Min'ha</small></button>
+          <button onclick="showPrayer('arvit')"><span>ערבית</span><small>Arvit</small></button>
+        </div>
+        <div class="card prayer-result hidden" id="prayerContent"><p class="note">Choisis une prière ci-dessus.</p></div>
       </div>
-      <div class="card prayer-result hidden" id="prayerContent"><p class="note">Choisis une prière ci-dessus.</p></div>
-    </div>
-  </details>
-  <button class="home-panel hours-home-button" type="button" onclick="showPage('tehilim')">
-    <span class="panel-icon">📖</span><span class="panel-copy"><strong>Téhilim</strong><small>Lire les 150 chapitres des Psaumes</small></span><span class="panel-chevron">›</span>
-  </button>
-  <button class="home-panel hours-home-button" type="button" onclick="showPage('shabbat')">
-    <span class="panel-icon">✡</span><span class="panel-copy"><strong>Horaires de Chabbat</strong><small>Allumage des bougies, paracha et Havdalah</small></span><span class="panel-chevron">›</span>
-  </button>
-  <button class="home-panel hours-home-button" type="button" onclick="showPage('hours')">
-    <span class="panel-icon">◷</span><span class="panel-copy"><strong>Horaires</strong><small>Consulter tous les horaires du jour et de Chabbat</small></span><span class="panel-chevron">›</span>
-  </button>
+    </details>
+    <button class="home-panel hours-home-button shortcut-card" type="button" onclick="showPage('tehilim')">
+      <span class="panel-icon">📖</span><span class="panel-copy"><strong>Téhilim</strong><small>Les 150 chapitres des Psaumes</small></span><span class="panel-chevron">↗</span>
+    </button>
+    <button class="home-panel hours-home-button shortcut-card" type="button" onclick="showPage('shabbat')">
+      <span class="panel-icon">✡</span><span class="panel-copy"><strong>Chabbat</strong><small>Entrée · Paracha · Havdalah</small></span><span class="panel-chevron">↗</span>
+    </button>
+    <button class="home-panel hours-home-button shortcut-card" type="button" onclick="showPage('hours')">
+      <span class="panel-icon">◷</span><span class="panel-copy"><strong>Zmanim</strong><small>Tous les horaires du jour</small></span><span class="panel-chevron">↗</span>
+    </button>
+  </div>
 </section>
 
 <section id="hoursPage" class="hidden">
