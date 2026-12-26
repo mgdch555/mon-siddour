@@ -119,7 +119,7 @@ h3{color:var(--gold);font-size:17px}
 .status{font-size:14px;color:#666;line-height:1.5}
 footer{text-align:center;color:#92979c;font-size:12px;padding:18px}
 @media(min-width:600px){header{padding-left:max(24px,calc((100% - 680px)/2));}main{padding:0 20px}.prayer-section-text{font-size:30px}}
-</style>
+.shabbat-list-heading{display:flex;flex-direction:column;gap:4px;margin:18px 0 12px;color:var(--ink)}.shabbat-list-heading strong{font-size:19px}.shabbat-list-heading span{font-size:12px;color:var(--muted)}.shabbat-week-list{display:grid;gap:13px}.shabbat-week-card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px;box-shadow:0 3px 10px #172d4308}.shabbat-week-head{display:flex;flex-direction:column;gap:8px;padding-bottom:8px;border-bottom:1px solid var(--line)}.shabbat-week-head small{display:block;color:var(--gold);font-size:10px;font-weight:750;letter-spacing:1.3px;margin-bottom:4px}.shabbat-week-head strong{display:block;color:var(--ink);font-size:15px;text-transform:capitalize}.shabbat-week-parasha{align-self:flex-start;border-radius:20px;background:#f7f3e9;color:#8d713e;padding:5px 10px;font-size:12px;font-weight:700}</style>
 </head>
 
 <body>
@@ -501,33 +501,50 @@ async function loadShabbat(lat,lon){
   const box=document.getElementById("shabbat");
   const full=document.getElementById("shabbatFull");
   if(box)box.innerHTML='<p class="status">Chargement...</p>';
-  if(full)full.innerHTML='<p class="status">Calcul des horaires de Chabbat...</p>';
+  if(full)full.innerHTML='<p class="status">Chargement des prochains Chabbat...</p>';
   try{
-    const base="https://www.hebcal.com/shabbat?cfg=json&latitude="+encodeURIComponent(lat)+"&longitude="+encodeURIComponent(lon)+"&tzid=Europe%2FParis&b=18&leyning=off";
-    const [regularResponse,rtResponse]=await Promise.all([fetch(base+"&M=on"),fetch(base+"&m=72")]);
-    if(!regularResponse.ok||!rtResponse.ok)throw new Error("Horaires indisponibles");
-    const regular=await regularResponse.json();
+    const today=new Date();
+    const startDate=new Date(today.getFullYear(),today.getMonth(),today.getDate());
+    const endDate=new Date(startDate);
+    endDate.setDate(endDate.getDate()+84);
+    const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+    const common="https://www.hebcal.com/hebcal?cfg=json&v=1&start="+iso(startDate)+"&end="+iso(endDate)+"&latitude="+encodeURIComponent(lat)+"&longitude="+encodeURIComponent(lon)+"&tzid=Europe%2FParis&c=on&b=18&s=on&maj=off&min=off&mod=off&nx=off";
+    const [standardResponse,rtResponse]=await Promise.all([fetch(common+"&M=on"),fetch(common+"&m=72")]);
+    if(!standardResponse.ok||!rtResponse.ok)throw new Error("Horaires indisponibles");
+    const standard=await standardResponse.json();
     const rt=await rtResponse.json();
-    const items=regular.items||[];
+    const items=standard.items||[];
     const rtItems=rt.items||[];
-    const candle=items.find(x=>x.category==="candles");
-    const havdalah=items.find(x=>x.category==="havdalah");
-    const rabbeinu=rtItems.find(x=>x.category==="havdalah");
-    const parasha=items.find(x=>x.category==="parashat");
-    const fmt=v=>v?formatTime(v):"—";
-    let shortHtml="";
-    if(candle)shortHtml+='<div class="time"><span>🕯️ Allumage des bougies · vendredi</span><strong>'+fmt(candle.date)+'</strong></div>';
-    if(parasha)shortHtml+='<div class="time"><span>📖 Paracha</span><strong>'+escapeHtml(parasha.title||parasha.hebrew||"Paracha")+'</strong></div>';
-    if(havdalah)shortHtml+='<div class="time"><span>✨ Havdalah · samedi soir</span><strong>'+fmt(havdalah.date)+'</strong></div>';
-    if(box)box.innerHTML=shortHtml||'<p class="status">Horaires de Chabbat indisponibles.</p>';
-    let html="";
-    if(parasha)html+='<div class="shabbat-highlight"><small>פרשת השבוע · Paracha de la semaine</small><strong>'+escapeHtml(parasha.title||parasha.hebrew||"Paracha")+'</strong></div>';
-    html+='<div class="shabbat-section"><h3>Vendredi · כניסת שבת</h3><div class="shabbat-info">';
-    html+=candle?'<div class="time"><span>Allumage des bougies</span><strong>'+fmt(candle.date)+'</strong></div>':'<div class="time"><span>Allumage des bougies</span><strong>Indisponible</strong></div>';
-    html+='</div></div><div class="shabbat-section"><h3>Samedi · יציאת שבת</h3><div class="shabbat-info">';
-    html+=havdalah?'<div class="time"><span>Sortie de Chabbat · nuit astronomique (8,5°)</span><strong>'+fmt(havdalah.date)+'</strong></div>':'<div class="time"><span>Sortie de Chabbat</span><strong>Indisponible</strong></div>';
-    html+=rabbeinu?'<div class="time"><span>Rabénou Tam · 72 minutes</span><strong>'+fmt(rabbeinu.date)+'</strong></div>':'<div class="time"><span>Rabénou Tam · 72 minutes</span><strong>Indisponible</strong></div>';
-    html+='</div></div><p class="note" style="margin-top:14px">L’allumage est calculé 18 minutes avant le coucher du soleil. La sortie standard est calculée selon la nuit astronomique (8,5°). Rabénou Tam est estimé à 72 minutes après le coucher du soleil.</p>';
+    const dateKey=value=>value?String(value).slice(0,10):"";
+    const fridayItems=items.filter(x=>x.category==="candles");
+    const havdalahItems=items.filter(x=>x.category==="havdalah");
+    const parashaItems=items.filter(x=>x.category==="parashat");
+    const rtHavdalah=rtItems.filter(x=>x.category==="havdalah");
+    const weeks=[];
+    fridayItems.forEach(candle=>{
+      const candleDate=dateKey(candle.date);
+      const friday=new Date(candleDate+"T12:00:00");
+      if(friday.getDay()!==5)return;
+      const saturday=new Date(friday);
+      saturday.setDate(saturday.getDate()+1);
+      const saturdayKey=iso(saturday);
+      const havdalah=havdalahItems.find(x=>dateKey(x.date)===saturdayKey);
+      const rabbeinu=rtHavdalah.find(x=>dateKey(x.date)===saturdayKey);
+      const parasha=parashaItems.find(x=>dateKey(x.date)===saturdayKey)||parashaItems.find(x=>dateKey(x.date)===candleDate);
+      weeks.push({friday,saturday,candle,havdalah,rabbeinu,parasha});
+    });
+    weeks.sort((a,b)=>a.friday-b.friday);
+    const fmt=value=>value?formatTime(value):"—";
+    const dateFmt=value=>value.toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"});
+    const parashaName=item=>item?(item.title||item.hebrew||item.name||"Paracha"):"Paracha non renseignée";
+    if(!weeks.length)throw new Error("Aucun horaire trouvé pour cette période");
+    const current=weeks[0];
+    if(box)box.innerHTML='<div class="time"><span>🕯️ Allumage des bougies · vendredi</span><strong>'+fmt(current.candle.date)+'</strong></div>'+(current.parasha?'<div class="time"><span>📖 Paracha</span><strong>'+escapeHtml(parashaName(current.parasha))+'</strong></div>':'')+'<div class="time"><span>✨ Havdalah · samedi soir</span><strong>'+fmt(current.havdalah&&current.havdalah.date)+'</strong></div>';
+    let html='<div class="shabbat-list-heading"><strong>Les 12 prochains Chabbat</strong><span>Mis à jour selon ta localisation</span></div><div class="shabbat-week-list">';
+    weeks.forEach((week,index)=>{
+      html+='<article class="shabbat-week-card"><div class="shabbat-week-head"><div><small>SEMAINE '+(index+1)+'</small><strong>'+dateFmt(week.friday)+' – '+dateFmt(week.saturday)+'</strong></div><span class="shabbat-week-parasha">'+escapeHtml(parashaName(week.parasha))+'</span></div><div class="time"><span>🕯️ Allumage des bougies</span><strong>'+fmt(week.candle.date)+'</strong></div><div class="time"><span>✨ Sortie de Chabbat</span><strong>'+fmt(week.havdalah&&week.havdalah.date)+'</strong></div><div class="time"><span>🌙 Rabénou Tam · 72 min</span><strong>'+fmt(week.rabbeinu&&week.rabbeinu.date)+'</strong></div></article>';
+    });
+    html+='</div><p class="note">Horaires calculés pour les 12 prochaines semaines par Hebcal. Allumage 18 minutes avant le coucher du soleil ; sortie standard à 8,5° et Rabénou Tam à 72 minutes. Les dates de fêtes peuvent modifier le calendrier habituel. Vérifie les usages de ta communauté.</p>';
     if(full)full.innerHTML=html;
   }catch(error){
     if(box)box.innerHTML='<p class="status">Impossible de charger les horaires de Chabbat.</p>';
