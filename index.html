@@ -574,17 +574,14 @@ async function loadShabbat(lat,lon){
     endDate.setDate(endDate.getDate()+84);
     const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
     const common="https://www.hebcal.com/hebcal?cfg=json&v=1&start="+iso(startDate)+"&end="+iso(endDate)+"&latitude="+encodeURIComponent(lat)+"&longitude="+encodeURIComponent(lon)+"&tzid=Europe%2FParis&c=on&b=18&s=on&maj=off&min=off&mod=off&nx=off";
-    const [standardResponse,rtResponse]=await Promise.all([fetch(common+"&M=on"),fetch(common+"&m=72")]);
-    if(!standardResponse.ok||!rtResponse.ok)throw new Error("Horaires indisponibles");
+    const standardResponse=await fetch(common+"&M=on");
+    if(!standardResponse.ok)throw new Error("Horaires indisponibles");
     const standard=await standardResponse.json();
-    const rt=await rtResponse.json();
     const items=standard.items||[];
-    const rtItems=rt.items||[];
     const dateKey=value=>value?String(value).slice(0,10):"";
     const fridayItems=items.filter(x=>x.category==="candles");
     const havdalahItems=items.filter(x=>x.category==="havdalah");
     const parashaItems=items.filter(x=>x.category==="parashat");
-    const rtHavdalah=rtItems.filter(x=>x.category==="havdalah");
     const weeks=[];
     fridayItems.forEach(candle=>{
       const candleDate=dateKey(candle.date);
@@ -594,22 +591,22 @@ async function loadShabbat(lat,lon){
       saturday.setDate(saturday.getDate()+1);
       const saturdayKey=iso(saturday);
       const havdalah=havdalahItems.find(x=>dateKey(x.date)===saturdayKey);
-      const rabbeinu=rtHavdalah.find(x=>dateKey(x.date)===saturdayKey);
       const parasha=parashaItems.find(x=>dateKey(x.date)===saturdayKey)||parashaItems.find(x=>dateKey(x.date)===candleDate);
-      weeks.push({friday,saturday,candle,havdalah,rabbeinu,parasha});
+      weeks.push({friday,saturday,candle,havdalah,parasha});
     });
     weeks.sort((a,b)=>a.friday-b.friday);
     const fmt=value=>value?formatTime(value):"—";
     const dateFmt=value=>value.toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"});
     const parashaName=item=>item?(item.title||item.hebrew||item.name||"Paracha"):"Paracha non renseignée";
     if(!weeks.length)throw new Error("Aucun horaire trouvé pour cette période");
-    const current=weeks[0];
+    const nextWeeks=weeks.slice(0,8);
+    const current=nextWeeks[0];
     if(box)box.innerHTML='<div class="time"><span>🕯️ Allumage des bougies · vendredi</span><strong>'+fmt(current.candle.date)+'</strong></div>'+(current.parasha?'<div class="time"><span>📖 Paracha</span><strong>'+escapeHtml(parashaName(current.parasha))+'</strong></div>':'')+'<div class="time"><span>✨ Havdalah · samedi soir</span><strong>'+fmt(current.havdalah&&current.havdalah.date)+'</strong></div>';
-    let html='<div class="shabbat-list-heading"><strong>Les 12 prochains Chabbat</strong><span>Mis à jour selon ta localisation</span></div><div class="shabbat-week-list">';
-    weeks.forEach((week,index)=>{
-      html+='<article class="shabbat-week-card"><div class="shabbat-week-head"><div><small>SEMAINE '+(index+1)+'</small><strong>'+dateFmt(week.friday)+' – '+dateFmt(week.saturday)+'</strong></div><span class="shabbat-week-parasha">'+escapeHtml(parashaName(week.parasha))+'</span></div><div class="time"><span>🕯️ Allumage des bougies</span><strong>'+fmt(week.candle.date)+'</strong></div><div class="time"><span>✨ Sortie de Chabbat</span><strong>'+fmt(week.havdalah&&week.havdalah.date)+'</strong></div><div class="time"><span>🌙 Rabénou Tam · 72 min</span><strong>'+fmt(week.rabbeinu&&week.rabbeinu.date)+'</strong></div></article>';
+    let html='<div class="shabbat-list-heading"><strong>Les 8 prochains Chabbat</strong><span>Mis à jour selon ta localisation</span></div><div class="shabbat-week-list">';
+    nextWeeks.forEach(week=>{
+      html+='<article class="shabbat-week-card"><div class="shabbat-week-head"><div><strong>'+dateFmt(week.friday)+' – '+dateFmt(week.saturday)+'</strong></div><span class="shabbat-week-parasha">'+escapeHtml(parashaName(week.parasha))+'</span></div><div class="time"><span>🕯️ Entrée de Chabbat</span><strong>'+fmt(week.candle.date)+'</strong></div><div class="time"><span>✨ Sortie de Chabbat</span><strong>'+fmt(week.havdalah&&week.havdalah.date)+'</strong></div></article>';
     });
-    html+='</div><p class="note">Horaires calculés pour les 12 prochaines semaines par Hebcal. Allumage 18 minutes avant le coucher du soleil ; sortie standard à 8,5° et Rabénou Tam à 72 minutes. Les dates de fêtes peuvent modifier le calendrier habituel. Vérifie les usages de ta communauté.</p>';
+    html+='</div><p class="note">Horaires calculés pour les 8 prochains Chabbat par Hebcal. Entrée 18 minutes avant le coucher du soleil ; sortie standard à 8,5°. Les dates de fêtes peuvent modifier le calendrier habituel. Vérifie les usages de ta communauté.</p>';
     if(full)full.innerHTML=html;
   }catch(error){
     if(box)box.innerHTML='<p class="status">Impossible de charger les horaires de Chabbat.</p>';
