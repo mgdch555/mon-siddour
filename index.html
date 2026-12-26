@@ -563,25 +563,48 @@ function cleanPrayerMarkup(value){
 }
 
 function filterPrayerAnnotations(value,ref){
-  let lines=String(value||"").split(/\\n+/).map(line=>line.trim()).filter(Boolean);
+  // Sefaria mélange parfois le texte à réciter avec des consignes éditoriales.
+  // Le nettoyage est appliqué à chaque section de Cha'harit, Min'ha et Arvit.
+  let lines=String(value||"").split(/\n+/).map(line=>line.trim()).filter(Boolean);
   const instructionPatterns=[
     /^כשיעור משנתו יאמר/,
+    /^כשיעור משנתו/,
     /^יעשה צרכיו תחלה/,
     /^אחר שנטל ידיו/,
     /^אם הטיל מים/,
     /^יסמוך ברכה זו/,
     /^ובכל פעם שעושה צרכיו/,
-    /^בתשעה באב/,
+    /^כשנכנס לבית הכסא/,
+    /^כשיוצא מבית הכסא/,
+    /^כששומע קול/,
+    /^כשיראה/,
+    /^כשילבש/,
+    /^כשינעול/,
+    /^כשיחגור/,
+    /^כשיתעטף/,
+    /^סדר השכמת הבוקר$/,
+    /^סדר עטיפת טלית$/,
+    /^סדר הנחת תפילין$/,
     /^On waking up from sleep/i,
     /^After washing hands/i,
     /^Every time a person/i,
+    /^When a person/i,
+    /^The following blessing/i,
     /^The Alo-hai Neshama blessing/i,
-    /^On Tisha.?B.?Av/i
+    /^On Tisha.?B.?Av/i,
+    /^It is customary to/i,
+    /^One should/i,
+    /^When one/i
   ];
   lines=lines.filter(line=>!instructionPatterns.some(pattern=>pattern.test(line)));
-  lines=lines.map(line=>line.replace(/^מוֹדֶה האשה אומרת:\\s*/,"").replace(/^מודה האשה אומרת:\\s*/,""));
-  if(ref.includes("Modeh Ani")) lines=lines.filter(line=>!/^סדר השכמת הבוקר/.test(line));
-  return lines.join("\\n\\n").trim();
+  lines=lines.map(line=>line
+    .replace(/^מוֹדֶה האשה אומרת:\s*/,"")
+    .replace(/^מודה האשה אומרת:\s*/,"")
+  );
+  if(ref.includes("Modeh Ani")){
+    lines=lines.filter(line=>!/^סדר השכמת הבוקר/.test(line));
+  }
+  return lines.join("\n\n").trim();
 }
 
 function escapeHtml(value){
