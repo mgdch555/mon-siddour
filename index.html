@@ -222,7 +222,7 @@ footer{color:#a49a88;letter-spacing:1px;font-size:10px;text-transform:uppercase;
 @media(max-width:370px){.prayer-focus{padding:15px 13px}.prayer-focus-layout{grid-template-columns:minmax(0,3fr) minmax(66px,1fr);gap:7px}.prayer-focus-symbol{min-width:53px;font-size:27px}.prayer-focus-name{font-size:22px}.prayer-focus-time{margin-left:60px;font-size:30px}}
 
 
-.prayer-focus-times{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0 0 79px}
+.prayer-focus-times{display:grid;grid-template-columns:repeat(2,minmax(0,125px));gap:18px;margin:12px 0 0 79px;max-width:268px}
 .prayer-focus-timebox{display:flex;flex-direction:column;gap:5px;min-width:0}
 .prayer-focus-timebox>span{font-size:10px;letter-spacing:1px;text-transform:uppercase;color:#c6d3db}
 .prayer-focus-timebox .prayer-focus-time{margin:0;font-size:clamp(25px,7vw,37px)}
@@ -564,7 +564,7 @@ let prayerScheduleTimes=null;
 const prayerOrder=[
   {id:"shacharit",he:"שחרית",name:"Cha'harit",key:"alotHaShachar",limitKey:"sofZmanTfilla",detail:"À partir de l’aube · limite selon le Gra"},
   {id:"mincha",he:"מנחה",name:"Min'ha",key:"minchaGedola",limitKey:"sunset",detail:"À partir de Min'ha guedola · limite à la Chkiya"},
-  {id:"arvit",he:"ערבית",name:"Arvit",key:"tzeit7083deg",limitKey:"chatzot",detail:"À partir de la sortie des étoiles · limite à 'Hatsot Layla"}
+  {id:"arvit",he:"ערבית",name:"Arvit",key:"tzeit7083deg",limitKey:"chatzotNight",detail:"À partir de la sortie des étoiles · idéalement avant 'Hatsot Layla"}
 ];
 function prayerStorageKey(){
   const d=new Date();
@@ -663,7 +663,7 @@ function updatePrayerCountdowns(times){
   prayerCountdownTargets=[
     {id:"Shacharit",value:times.sofZmanTfilla,deadline:"Fin selon le Gra"},
     {id:"Mincha",value:times.sunset,deadline:"Jusqu'à la Chkiya"},
-    {id:"Arvit",value:times.chatzot,deadline:"Jusqu'à 'Hatsot Layla"}
+    {id:"Arvit",value:times.chatzotNight,deadline:"Jusqu'à 'Hatsot Layla"}
   ];
   if(prayerCountdownInterval)clearInterval(prayerCountdownInterval);
   renderPrayerCountdowns();
