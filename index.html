@@ -158,17 +158,22 @@ footer{text-align:center;color:#92979c;font-size:12px;padding:18px}
 <script>
 function showPage(){}
 
-function loadTodayDate(){
+function loadTodayDate(sunsetValue){
   const now=new Date();
   const french=document.getElementById("dateFrench");
   const hebrew=document.getElementById("dateHebrew");
   if(french) french.textContent=now.toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
   if(!hebrew)return;
-  const iso=[now.getFullYear(),String(now.getMonth()+1).padStart(2,"0"),String(now.getDate()).padStart(2,"0")].join("-");
-  fetch("https://www.hebcal.com/converter?cfg=json&date="+iso+"&g2h=1&strict=1")
-    .then(response=>{if(!response.ok)throw new Error("Date hébraïque indisponible");return response.json();})
-    .then(data=>{hebrew.textContent=data.heDate||"Date hébraïque indisponible";})
-    .catch(()=>{hebrew.textContent="Date hébraïque indisponible";});
+  let hebrewDate=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+  if(sunsetValue){
+    const sunset=new Date(sunsetValue);
+    if(!isNaN(sunset.getTime()) && now.getTime()>=sunset.getTime()) hebrewDate.setDate(hebrewDate.getDate()+1);
+  }
+  try{
+    hebrew.textContent=new Intl.DateTimeFormat("he-u-ca-hebrew",{day:"numeric",month:"long",year:"numeric"}).format(hebrewDate);
+  }catch(error){
+    hebrew.textContent="Date hébraïque indisponible";
+  }
 }
 
 const prayerCollections = {
@@ -420,6 +425,7 @@ async function loadLocation(){
 
       locationText.textContent="Position détectée · Horaires locaux";
       displayTimes(data.times);
+      loadTodayDate(data.times.sunset);
       loadShabbat(lat,lon);
 
     }catch(error){
