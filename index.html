@@ -181,6 +181,8 @@ main{max-width:680px;margin:0 auto;padding:0 18px}
 .reader-tools{background:#f7f4ed;border-color:#ebe3d5;border-radius:15px}
 .reader-tools button{border-color:#e7dfd1;color:#6e5935}
 footer{color:#a49a88;letter-spacing:1px;font-size:10px;text-transform:uppercase;padding:24px}
+.shabbat-city-picker{margin:16px 0 18px;padding:15px;background:#f7f4ed;border:1px solid #ebe3d5;border-radius:16px}.shabbat-city-picker label{display:block;color:var(--ink);font-weight:700;font-size:13px;margin-bottom:9px}.shabbat-city-controls{display:flex;gap:8px}.shabbat-city-controls input{min-width:0;flex:1;border:1px solid #e4dccd;border-radius:11px;background:#fffefa;padding:12px;color:var(--ink);font:inherit;font-size:14px}.shabbat-city-controls button{border:0;border-radius:11px;padding:0 16px;background:var(--ink);color:#fff;font-weight:700}.shabbat-city-picker select{width:100%;margin-top:9px;padding:11px;border:1px solid #e4dccd;border-radius:10px;background:#fffefa;color:var(--ink);font:inherit}
+
 @media(min-width:600px){main{padding:0 22px}.date-banner{padding:52px 30px 29px}}
 
 
@@ -349,7 +351,16 @@ footer{color:#a49a88;letter-spacing:1px;font-size:10px;text-transform:uppercase;
   <div class="page-title"><p class="eyebrow">שבת שלום</p><h2>Horaires de Chabbat</h2><p class="note">Les horaires du prochain Chabbat selon ta position géographique.</p></div>
   <div class="card">
     <p id="shabbatLocation" class="status">En attente de la localisation…</p>
-    <button class="refresh-location" onclick="loadLocation()">Actualiser ma position</button>
+    <button class="refresh-location" onclick="loadLocation()">Utiliser ma position actuelle</button>
+    <div class="shabbat-city-picker">
+      <label for="shabbatCityInput">Simuler les horaires dans une autre ville</label>
+      <div class="shabbat-city-controls">
+        <input id="shabbatCityInput" type="search" placeholder="Ex. : Jérusalem, Marseille, New York" autocomplete="off">
+        <button type="button" onclick="searchShabbatCity()">Choisir</button>
+      </div>
+      <select id="shabbatCityResults" class="hidden" aria-label="Choisir une ville trouvée" onchange="selectShabbatCity()"></select>
+      <p class="note">Les horaires de Chabbat seront recalculés pour la ville sélectionnée, sans modifier ta position habituelle.</p>
+    </div>
     <div id="shabbatFull"><p class="status">Les horaires seront affichés après détection de ta position.</p></div>
     <p class="note">Horaires fournis par Hebcal. L'allumage est calculé 18 minutes avant le coucher du soleil ; la Havdalah est calculée à la tombée de la nuit (8,5°). Vérifie les usages de ta communauté pour les horaires suivis.</p>
   </div>
@@ -920,7 +931,50 @@ async function loadLocation(){
   });
 }
 
-async function loadShabbat(lat,lon){
+let shabbatSelectedCity=null;
+let shabbatCityChoices=[];
+
+async function searchShabbatCity(){
+  const input=document.getElementById("shabbatCityInput");
+  const button=document.querySelector(".shabbat-city-controls button");
+  const results=document.getElementById("shabbatCityResults");
+  const query=(input&&input.value||"").trim();
+  if(!query){if(input)input.focus();return;}
+  if(button){button.disabled=true;button.textContent="Recherche…";}
+  try{
+    const url="https://geocoding-api.open-meteo.com/v1/search?name="+encodeURIComponent(query)+"&count=8&language=fr&format=json";
+    const response=await fetch(url);
+    if(!response.ok)throw new Error("Recherche indisponible");
+    const data=await response.json();
+    shabbatCityChoices=data.results||[];
+    if(!shabbatCityChoices.length)throw new Error("Aucune ville trouvée. Essaie avec un autre nom.");
+    results.innerHTML=shabbatCityChoices.map((city,index)=>{
+      const label=[city.name,city.admin1,city.country].filter(Boolean).join(", ");
+      return '<option value="'+index+'">'+escapeHtml(label)+'</option>';
+    }).join("");
+    results.classList.remove("hidden");
+    results.selectedIndex=0;
+    selectShabbatCity();
+  }catch(error){
+    const status=document.getElementById("shabbatLocation");
+    if(status)status.textContent=error.message||"Impossible de trouver cette ville.";
+  }finally{
+    if(button){button.disabled=false;button.textContent="Choisir";}
+  }
+}
+
+function selectShabbatCity(){
+  const results=document.getElementById("shabbatCityResults");
+  const city=shabbatCityChoices[Number(results&&results.value)];
+  if(!city)return;
+  shabbatSelectedCity=city;
+  const label=[city.name,city.admin1,city.country].filter(Boolean).join(", ");
+  const status=document.getElementById("shabbatLocation");
+  if(status)status.textContent="Simulation · "+label;
+  loadShabbat(city.latitude,city.longitude,city.timezone||"Europe/Paris",label);
+}
+
+async function loadShabbat(lat,lon,tzid="Europe/Paris",cityLabel="ta ville"){
   const box=document.getElementById("shabbat");
   const full=document.getElementById("shabbatFull");
   if(box)box.innerHTML='<p class="status">Chargement...</p>';
@@ -931,7 +985,7 @@ async function loadShabbat(lat,lon){
     const endDate=new Date(startDate);
     endDate.setDate(endDate.getDate()+84);
     const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
-    const common="https://www.hebcal.com/hebcal?cfg=json&v=1&start="+iso(startDate)+"&end="+iso(endDate)+"&latitude="+encodeURIComponent(lat)+"&longitude="+encodeURIComponent(lon)+"&tzid=Europe%2FParis&c=on&b=18&s=on&maj=off&min=off&mod=off&nx=off";
+    const common="https://www.hebcal.com/hebcal?cfg=json&v=1&start="+iso(startDate)+"&end="+iso(endDate)+"&latitude="+encodeURIComponent(lat)+"&longitude="+encodeURIComponent(lon)+"&tzid="+encodeURIComponent(tzid)+"&c=on&b=18&s=on&maj=off&min=off&mod=off&nx=off";
     const standardResponse=await fetch(common+"&M=on");
     if(!standardResponse.ok)throw new Error("Horaires indisponibles");
     const standard=await standardResponse.json();
@@ -960,7 +1014,7 @@ async function loadShabbat(lat,lon){
     const nextWeeks=weeks.slice(0,8);
     const current=nextWeeks[0];
     if(box)box.innerHTML='<div class="time"><span>🕯️ Allumage des bougies · vendredi</span><strong>'+fmt(current.candle.date)+'</strong></div>'+(current.parasha?'<div class="time"><span>📖 Paracha</span><strong>'+escapeHtml(parashaName(current.parasha))+'</strong></div>':'')+'<div class="time"><span>✨ Havdalah · samedi soir</span><strong>'+fmt(current.havdalah&&current.havdalah.date)+'</strong></div>';
-    let html='<div class="shabbat-list-heading"><strong>Les 8 prochains Chabbat</strong><span>Mis à jour selon ta localisation</span></div><div class="shabbat-week-list">';
+    let html='<div class="shabbat-list-heading"><strong>Les 8 prochains Chabbat</strong><span>Ville : '+escapeHtml(cityLabel)+'</span></div><div class="shabbat-week-list">';
     nextWeeks.forEach(week=>{
       html+='<article class="shabbat-week-card"><div class="shabbat-week-head"><div><strong>'+dateFmt(week.friday)+' – '+dateFmt(week.saturday)+'</strong></div><span class="shabbat-week-parasha">'+escapeHtml(parashaName(week.parasha))+'</span></div><div class="time"><span>🕯️ Entrée de Chabbat</span><strong>'+fmt(week.candle.date)+'</strong></div><div class="time"><span>✨ Sortie de Chabbat</span><strong>'+fmt(week.havdalah&&week.havdalah.date)+'</strong></div></article>';
     });
