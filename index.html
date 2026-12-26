@@ -499,32 +499,39 @@ async function loadLocation(){
 
 async function loadShabbat(lat,lon){
   const box=document.getElementById("shabbat");
-  box.innerHTML='<p class="status">Chargement...</p>';
-
+  const full=document.getElementById("shabbatFull");
+  if(box)box.innerHTML='<p class="status">Chargement...</p>';
+  if(full)full.innerHTML='<p class="status">Calcul des horaires de Chabbat...</p>';
   try{
-    const url="https://www.hebcal.com/shabbat?cfg=json&latitude="+
-      lat+"&longitude="+lon+"&M=on&b=18&tzid=Europe%2FParis";
-
-    const response=await fetch(url);
-    if(!response.ok)throw new Error("Erreur Chabbat");
-    const data=await response.json();
-
-    let candles="",havdalah="",parasha="";
-    (data.items||[]).forEach(item=>{
-      if(item.category==="candles")candles=item.date;
-      if(item.category==="havdalah")havdalah=item.date;
-      if(item.category==="parashat")parasha=item.title||item.hebrew||"Paracha de la semaine";
-    });
+    const base="https://www.hebcal.com/shabbat?cfg=json&latitude="+encodeURIComponent(lat)+"&longitude="+encodeURIComponent(lon)+"&tzid=Europe%2FParis&b=18&leyning=off";
+    const [regularResponse,rtResponse]=await Promise.all([fetch(base+"&M=on"),fetch(base+"&m=72")]);
+    if(!regularResponse.ok||!rtResponse.ok)throw new Error("Horaires indisponibles");
+    const regular=await regularResponse.json();
+    const rt=await rtResponse.json();
+    const items=regular.items||[];
+    const rtItems=rt.items||[];
+    const candle=items.find(x=>x.category==="candles");
+    const havdalah=items.find(x=>x.category==="havdalah");
+    const rabbeinu=rtItems.find(x=>x.category==="havdalah");
+    const parasha=items.find(x=>x.category==="parashat");
+    const fmt=v=>v?formatTime(v):"—";
+    let shortHtml="";
+    if(candle)shortHtml+='<div class="time"><span>🕯️ Allumage des bougies · vendredi</span><strong>'+fmt(candle.date)+'</strong></div>';
+    if(parasha)shortHtml+='<div class="time"><span>📖 Paracha</span><strong>'+escapeHtml(parasha.title||parasha.hebrew||"Paracha")+'</strong></div>';
+    if(havdalah)shortHtml+='<div class="time"><span>✨ Havdalah · samedi soir</span><strong>'+fmt(havdalah.date)+'</strong></div>';
+    if(box)box.innerHTML=shortHtml||'<p class="status">Horaires de Chabbat indisponibles.</p>';
     let html="";
-    if(candles)html+='<div class="time"><span>🕯️ Allumage des bougies · vendredi</span><strong>'+formatTime(candles)+'</strong></div>';
-    if(parasha)html+='<div class="time"><span>📖 Paracha</span><strong>'+escapeHtml(parasha)+'</strong></div>';
-    if(havdalah)html+='<div class="time"><span>✨ Havdalah · samedi soir</span><strong>'+formatTime(havdalah)+'</strong></div>';
-    const full=document.getElementById("shabbatFull");
-    const fullHtml=html||'<p class="status">Horaires de Chabbat indisponibles.</p>';
-    if(full)full.innerHTML=fullHtml;
-    box.innerHTML=fullHtml;
+    if(parasha)html+='<div class="shabbat-highlight"><small>פרשת השבוע · Paracha de la semaine</small><strong>'+escapeHtml(parasha.title||parasha.hebrew||"Paracha")+'</strong></div>';
+    html+='<div class="shabbat-section"><h3>Vendredi · כניסת שבת</h3><div class="shabbat-info">';
+    html+=candle?'<div class="time"><span>Allumage des bougies</span><strong>'+fmt(candle.date)+'</strong></div>':'<div class="time"><span>Allumage des bougies</span><strong>Indisponible</strong></div>';
+    html+='</div></div><div class="shabbat-section"><h3>Samedi · יציאת שבת</h3><div class="shabbat-info">';
+    html+=havdalah?'<div class="time"><span>Sortie de Chabbat · nuit astronomique (8,5°)</span><strong>'+fmt(havdalah.date)+'</strong></div>':'<div class="time"><span>Sortie de Chabbat</span><strong>Indisponible</strong></div>';
+    html+=rabbeinu?'<div class="time"><span>Rabénou Tam · 72 minutes</span><strong>'+fmt(rabbeinu.date)+'</strong></div>':'<div class="time"><span>Rabénou Tam · 72 minutes</span><strong>Indisponible</strong></div>';
+    html+='</div></div><p class="note" style="margin-top:14px">L’allumage est calculé 18 minutes avant le coucher du soleil. La sortie standard est calculée selon la nuit astronomique (8,5°). Rabénou Tam est estimé à 72 minutes après le coucher du soleil.</p>';
+    if(full)full.innerHTML=html;
   }catch(error){
-    box.innerHTML='<p class="status">Impossible de charger les horaires de Chabbat.</p>';
+    if(box)box.innerHTML='<p class="status">Impossible de charger les horaires de Chabbat.</p>';
+    if(full)full.innerHTML='<p class="status">Impossible de charger les horaires de Chabbat. Vérifie ta connexion puis actualise ta position.</p>';
   }
 }
 
