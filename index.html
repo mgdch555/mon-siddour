@@ -267,6 +267,11 @@ footer{color:#a49a88;letter-spacing:1px;font-size:10px;text-transform:uppercase;
 .tehilim-reader-actions button{border:1px solid var(--line);border-radius:10px;padding:9px 10px;background:#f8f6f1;color:var(--ink);font-weight:650}
 .tehilim-reader-actions button:disabled{opacity:.35}
 .tehilim-reader-actions button:nth-child(2){background:#f1ebdf;border-color:#e6dac5}
+
+.tehilim-date-hebrew{font-family:"Times New Roman",serif;font-size:20px;color:var(--ink);margin:7px 0 2px}
+.tehilim-date-french{font-size:13px;text-transform:capitalize;margin:0 0 8px}
+.tehilim-day-navigation{display:flex;justify-content:flex-start;margin:0 0 12px}
+.tehilim-day-nav{border:1px solid #e6dac5;border-radius:12px;padding:10px 14px;background:#f1ebdf;color:#20364a;font-weight:650}
 </style>
 </head>
 
@@ -566,12 +571,25 @@ async function loadPrayerSection(details){
 
 let tehilimView="home";
 let activePsalmNumber=1;
-function getHebrewMonthDay(){
+let tehilimDailyDateOffset=0;
+function getHebrewMonthDay(date=new Date()){
   try{
-    const parts=new Intl.DateTimeFormat("en-u-ca-hebrew",{day:"numeric"}).formatToParts(new Date());
+    const parts=new Intl.DateTimeFormat("en-u-ca-hebrew",{day:"numeric"}).formatToParts(date);
     return Math.max(1,Math.min(30,parseInt(parts.find(p=>p.type==="day").value,10)||1));
-  }catch(e){return new Date().getDate();}
+  }catch(e){return date.getDate();}
 }
+function getTehilimDateLabels(date){
+  const french=new Intl.DateTimeFormat("fr-FR",{weekday:"long",day:"numeric",month:"long",year:"numeric"}).format(date);
+  let hebrew;
+  try{
+    hebrew=new Intl.DateTimeFormat("he-IL-u-ca-hebrew",{day:"numeric",month:"long",year:"numeric"}).format(date);
+  }catch(e){
+    hebrew=new Intl.DateTimeFormat("fr-FR-u-ca-hebrew",{day:"numeric",month:"long",year:"numeric"}).format(date);
+  }
+  return {french,hebrew};
+}
+function showPreviousTehilimDay(){tehilimDailyDateOffset=1;renderTehilim();}
+function showCurrentTehilimDay(){tehilimDailyDateOffset=0;renderTehilim();}
 function getTehilimFavorites(){
   try{return JSON.parse(localStorage.getItem("monSiddourTehilimFavorites")||"[]").map(Number).filter(n=>n>=1&&n<=150);}catch(e){return [];}
 }
@@ -609,11 +627,17 @@ async function renderTehilim(){
     return;
   }
   if(tehilimView==="daily"){
-    const day=getHebrewMonthDay();
+    const dailyDate=new Date();
+    dailyDate.setDate(dailyDate.getDate()-tehilimDailyDateOffset);
+    const day=getHebrewMonthDay(dailyDate);
+    const dates=getTehilimDateLabels(dailyDate);
     const start=Math.floor((day-1)*150/30)+1;
     const end=Math.floor(day*150/30);
-    heading.innerHTML='<p class="eyebrow">סדר תהילים</p><h2>Téhilim du jour</h2><p class="note">Jour '+day+' du mois hébraïque · Chapitres '+start+' à '+end+'</p>';
-    box.innerHTML='<div class="card"><p class="note">Lecture quotidienne répartie sur un cycle de 30 jours, selon le jour du mois hébraïque.</p><div class="tehilim-chapter-list">'+Array.from({length:end-start+1},(_,i)=>'<button class="tehilim-chapter-row" onclick="openPsalm('+(start+i)+')"><span>פרק '+(start+i)+'</span><strong>Chapitre '+(start+i)+'</strong><b>›</b></button>').join("")+'</div></div>';
+    heading.innerHTML='<p class="eyebrow">סדר תהילים</p><h2>Téhilim du jour</h2><p class="note tehilim-date-hebrew" dir="rtl">'+dates.hebrew+'</p><p class="note tehilim-date-french">'+dates.french+'</p><p class="note">Jour '+day+' du mois hébraïque · Chapitres '+start+' à '+end+'</p>';
+    const dayNavigation=tehilimDailyDateOffset
+      ? '<button class="tehilim-day-nav" onclick="showCurrentTehilimDay()">Aujourd’hui ↗</button>'
+      : '<button class="tehilim-day-nav" onclick="showPreviousTehilimDay()">‹ Voir les Téhilim de la veille</button>';
+    box.innerHTML='<div class="tehilim-day-navigation">'+dayNavigation+'</div><div class="card"><p class="note">Lecture quotidienne répartie sur un cycle de 30 jours, selon le jour du mois hébraïque.</p><div class="tehilim-chapter-list">'+Array.from({length:end-start+1},(_,i)=>'<button class="tehilim-chapter-row" onclick="openPsalm('+(start+i)+')"><span>פרק '+(start+i)+'</span><strong>Chapitre '+(start+i)+'</strong><b>›</b></button>').join("")+'</div></div>';
     return;
   }
   const numbers=tehilimView==="favorites"?getTehilimFavorites():Array.from({length:150},(_,i)=>i+1);
