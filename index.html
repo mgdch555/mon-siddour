@@ -198,6 +198,20 @@ footer{color:#a49a88;letter-spacing:1px;font-size:10px;text-transform:uppercase;
 .prayer-deadline-foot{font-size:10px;color:#c6d0d7;text-align:center;margin:10px 0 0}
 @media(max-width:370px){.prayer-deadline-grid{gap:5px}.prayer-deadline{padding:10px 3px}.prayer-deadline-count{font-size:13px}.prayer-deadline-name{font-size:10px}}
 
+
+.prayer-focus{margin:-7px 0 17px;padding:18px 19px 16px;border-radius:22px;color:#fff;background:radial-gradient(ellipse at 100% 0%,#536c7d 0%,transparent 55%),linear-gradient(145deg,#102438,#203b52);border:1px solid #344b5e;box-shadow:0 12px 25px #14283d1c}
+.prayer-focus-top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px}
+.prayer-focus-kicker{font-size:10px;letter-spacing:1.8px;text-transform:uppercase;color:#dfc99e;font-weight:750}
+.prayer-focus-state{font-size:10px;color:#d4dde2}
+.prayer-focus-main{display:flex;align-items:center;gap:14px}
+.prayer-focus-symbol{font-family:"Times New Roman",serif;font-size:31px;color:#e6cf9e;min-width:65px;text-align:center}
+.prayer-focus-copy{flex:1;min-width:0}
+.prayer-focus-name{font-family:"Times New Roman",serif;font-size:25px;line-height:1.1;margin:0 0 4px}
+.prayer-focus-detail{font-size:12px;line-height:1.45;color:#d5dfe5}
+.prayer-focus-action{width:100%;margin-top:15px;border:1px solid #d9c18f;border-radius:13px;padding:12px 14px;background:#e6cf9e;color:#172d43;font-size:14px;font-weight:800}
+.prayer-focus-action:disabled{opacity:.7}
+.prayer-focus-foot{font-size:10px;color:#c4d0d7;text-align:center;margin:10px 0 0}
+
 </style>
 </head>
 
@@ -215,6 +229,12 @@ footer{color:#a49a88;letter-spacing:1px;font-size:10px;text-transform:uppercase;
     <p id="dateFrench" class="date-french">Chargement de la date…</p>
     <p id="dateHebrew" class="date-hebrew" dir="rtl">טוען תאריך עברי…</p>
   </div>
+  <section class="prayer-focus" aria-live="polite" aria-label="Prière à effectuer">
+    <div class="prayer-focus-top"><span class="prayer-focus-kicker">Ta prière du moment</span><span class="prayer-focus-state" id="prayerFocusState">Selon les horaires du jour</span></div>
+    <div class="prayer-focus-main"><div class="prayer-focus-symbol" id="prayerFocusHebrew">ערבית</div><div class="prayer-focus-copy"><h2 class="prayer-focus-name" id="prayerFocusName" style="color:#fff;margin:0 0 4px">Arvit</h2><div class="prayer-focus-detail" id="prayerFocusDetail">La prière à effectuer maintenant.</div></div></div>
+    <button class="prayer-focus-action" id="prayerFocusButton" type="button" onclick="validateCurrentPrayer()">J’ai fait cette prière ✓</button>
+    <p class="prayer-focus-foot" id="prayerFocusFoot">Tu peux valider chaque prière pour passer à la suivante.</p>
+  </section>
   <section class="prayer-deadlines" aria-label="Temps restant pour les prières">
     <div class="prayer-deadlines-title"><strong> זמני התפילה · Temps pour prier</strong><span>Horaires du jour</span></div>
     <div class="prayer-deadline-grid">
@@ -499,6 +519,85 @@ function formatTime(value){
 }
 
 let prayerCountdownInterval=null;
+let prayerScheduleTimes=null;
+const prayerOrder=[
+  {id:"shacharit",he:"שחרית",name:"Cha'harit",key:"sofZmanTfilla",detail:"Office du matin · fin du temps selon le Gra"},
+  {id:"mincha",he:"מנחה",name:"Min'ha",key:"sunset",detail:"Office de l’après-midi · jusqu’à la Chkiya"},
+  {id:"arvit",he:"ערבית",name:"Arvit",key:"chatzot",detail:"Office du soir · jusqu’à 'Hatsot Layla"}
+];
+function prayerStorageKey(){
+  const d=new Date();
+  return "monSiddourCompleted_"+d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+}
+function getCompletedPrayers(){
+  try{return JSON.parse(localStorage.getItem(prayerStorageKey())||"[]");}catch(e){return [];}
+}
+function saveCompletedPrayers(list){
+  try{localStorage.setItem(prayerStorageKey(),JSON.stringify(list));}catch(e){}
+}
+function getPrayerRecommendation(){
+  if(!prayerScheduleTimes)return {prayer:prayerOrder[2],status:"Horaires en cours de chargement",detail:"Chargement des horaires de ta ville."};
+  const now=Date.now();
+  const stamp=key=>prayerScheduleTimes[key]?new Date(prayerScheduleTimes[key]).getTime():NaN;
+  const minchaStart=stamp("minchaGedola");
+  const sunset=stamp("sunset");
+  const chatzot=stamp("chatzot");
+  let candidate,detail;
+  if(Number.isFinite(minchaStart)&&now<minchaStart){
+    candidate=prayerOrder[0];
+    detail="Office du matin · fin du temps selon le Gra à "+formatTime(prayerScheduleTimes.sofZmanTfilla);
+  }else if(Number.isFinite(sunset)&&now<sunset){
+    candidate=prayerOrder[1];
+    detail="Office de l’après-midi · jusqu’à la Chkiya à "+formatTime(prayerScheduleTimes.sunset);
+  }else if(Number.isFinite(chatzot)&&now<chatzot){
+    candidate=prayerOrder[2];
+    const tzeit=stamp("tzeit7083deg");
+    detail=(Number.isFinite(tzeit)&&now<tzeit?"La nuit n’est pas encore tombée · Arvit à venir. ":"Office du soir · ")+ "Limite choisie : 'Hatsot Layla à "+formatTime(prayerScheduleTimes.chatzot);
+  }else{
+    return {prayer:null,status:"Journée terminée",detail:"Les trois offices du jour sont derrière toi. Prochaine prière : Cha'harit demain.",next:true};
+  }
+  const completed=getCompletedPrayers();
+  if(completed.includes(candidate.id)){
+    const next=prayerOrder.find(p=>prayerOrder.indexOf(p)>prayerOrder.indexOf(candidate)&&!completed.includes(p.id));
+    if(next)return {prayer:next,status:"Prière précédente validée ✓",detail:"La prochaine prière à effectuer : "+next.name+"."};
+    return {prayer:null,status:"Prière validée ✓",detail:"Les prières restantes de cette journée sont validées. Prochaine prière : Cha'harit demain.",next:true};
+  }
+  return {prayer:candidate,status:"Selon les horaires de ta ville",detail};
+}
+function renderPrayerFocus(){
+  const heb=document.getElementById("prayerFocusHebrew");
+  const name=document.getElementById("prayerFocusName");
+  const detail=document.getElementById("prayerFocusDetail");
+  const state=document.getElementById("prayerFocusState");
+  const button=document.getElementById("prayerFocusButton");
+  const foot=document.getElementById("prayerFocusFoot");
+  if(!heb||!name||!detail||!state||!button)return;
+  const recommendation=getPrayerRecommendation();
+  state.textContent=recommendation.status;
+  detail.textContent=recommendation.detail;
+  if(!recommendation.prayer){
+    heb.textContent="✓";
+    name.textContent="Bravo !";
+    button.textContent="Toutes les prières du jour sont validées";
+    button.disabled=true;
+    if(foot)foot.textContent="Le suivi repartira automatiquement demain.";
+  }else{
+    heb.textContent=recommendation.prayer.he;
+    name.textContent=recommendation.prayer.name;
+    button.disabled=false;
+    button.textContent="J’ai fait "+recommendation.prayer.name+" ✓";
+    if(foot)foot.textContent="Appuie après ta prière : le suivi passera à la suivante.";
+  }
+}
+function validateCurrentPrayer(){
+  const recommendation=getPrayerRecommendation();
+  if(!recommendation.prayer)return;
+  const completed=getCompletedPrayers();
+  if(!completed.includes(recommendation.prayer.id))completed.push(recommendation.prayer.id);
+  saveCompletedPrayers(completed);
+  renderPrayerFocus();
+}
+
 let prayerCountdownTargets=[];
 function formatCountdown(ms){
   const total=Math.max(0,Math.floor(ms/1000));
@@ -508,6 +607,8 @@ function formatCountdown(ms){
   return [hours,minutes,seconds].map(value=>String(value).padStart(2,"0")).join(":");
 }
 function updatePrayerCountdowns(times){
+  prayerScheduleTimes=times;
+  renderPrayerFocus();
   prayerCountdownTargets=[
     {id:"Shacharit",value:times.sofZmanTfilla,deadline:"Fin selon le Gra"},
     {id:"Mincha",value:times.sunset,deadline:"Jusqu'à la Chkiya"},
@@ -516,6 +617,7 @@ function updatePrayerCountdowns(times){
   if(prayerCountdownInterval)clearInterval(prayerCountdownInterval);
   renderPrayerCountdowns();
   prayerCountdownInterval=setInterval(renderPrayerCountdowns,1000);
+  setInterval(renderPrayerFocus,60000);
 }
 function renderPrayerCountdowns(){
   const now=Date.now();
