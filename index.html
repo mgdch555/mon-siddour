@@ -222,13 +222,13 @@ footer{color:#a49a88;letter-spacing:1px;font-size:10px;text-transform:uppercase;
 @media(max-width:370px){.prayer-focus{padding:15px 13px}.prayer-focus-layout{grid-template-columns:minmax(0,3fr) minmax(66px,1fr);gap:7px}.prayer-focus-symbol{min-width:53px;font-size:27px}.prayer-focus-name{font-size:22px}.prayer-focus-time{margin-left:60px;font-size:30px}}
 
 
-.prayer-focus-times{display:grid;grid-template-columns:repeat(2,minmax(0,125px));gap:18px;margin:12px 0 0 79px;max-width:268px}
+.prayer-focus-times{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;width:100%;max-width:100%;box-sizing:border-box;margin:12px 0 0;padding-left:79px}
 .prayer-focus-timebox{display:flex;flex-direction:column;gap:5px;min-width:0}
 .prayer-focus-timebox>span{font-size:10px;letter-spacing:1px;text-transform:uppercase;color:#c6d3db}
 .prayer-focus-timebox .prayer-focus-time{margin:0;font-size:clamp(25px,7vw,37px)}
-.prayer-focus-limit{border-left:1px solid #ffffff30;padding-left:12px}
+.prayer-focus-limit{border-left:1px solid #ffffff30;padding-left:10px;min-width:0;box-sizing:border-box}
 .prayer-focus-countdown{margin:9px 0 0 79px;font-size:12px;font-weight:650;letter-spacing:.3px;color:#d5dfe5;font-variant-numeric:tabular-nums}
-@media(max-width:370px){.prayer-focus-times,.prayer-focus-countdown{margin-left:60px}.prayer-focus-times{gap:8px}.prayer-focus-timebox .prayer-focus-time{font-size:25px}.prayer-focus-countdown{font-size:11px}}
+@media(max-width:370px){.prayer-focus-times{padding-left:60px;gap:8px}.prayer-focus-countdown{margin-left:60px}.prayer-focus-timebox .prayer-focus-time{font-size:clamp(22px,6vw,27px)}.prayer-focus-limit{padding-left:7px}.prayer-focus-countdown{font-size:11px}}
 
 /* Accès rapides : quatre cartes coordonnées en beige */
 .home-shortcuts-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;margin:0 0 18px}
