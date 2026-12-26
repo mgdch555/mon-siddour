@@ -589,8 +589,8 @@ function getTehilimDateLabels(date){
   }
   return {french,hebrew};
 }
-function showPreviousTehilimDay(){tehilimDailyDateOffset--;renderTehilim();}
-function showNextTehilimDay(){tehilimDailyDateOffset++;renderTehilim();}
+function showPreviousTehilimDay(){tehilimDailyDateOffset++;renderTehilim();}
+function showNextTehilimDay(){tehilimDailyDateOffset--;renderTehilim();}
 function showCurrentTehilimDay(){tehilimDailyDateOffset=0;renderTehilim();}
 function getTehilimFavorites(){
   try{return JSON.parse(localStorage.getItem("monSiddourTehilimFavorites")||"[]").map(Number).filter(n=>n>=1&&n<=150);}catch(e){return [];}
