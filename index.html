@@ -222,8 +222,13 @@ footer{color:#a49a88;letter-spacing:1px;font-size:10px;text-transform:uppercase;
 @media(max-width:370px){.prayer-focus{padding:15px 13px}.prayer-focus-layout{grid-template-columns:minmax(0,3fr) minmax(66px,1fr);gap:7px}.prayer-focus-symbol{min-width:53px;font-size:27px}.prayer-focus-name{font-size:22px}.prayer-focus-time{margin-left:60px;font-size:30px}}
 
 
-.prayer-focus-countdown{margin:8px 0 0 79px;font-size:12px;font-weight:650;letter-spacing:.3px;color:#d5dfe5;font-variant-numeric:tabular-nums}
-@media(max-width:370px){.prayer-focus-countdown{margin-left:60px;font-size:11px}}
+.prayer-focus-times{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0 0 79px}
+.prayer-focus-timebox{display:flex;flex-direction:column;gap:5px;min-width:0}
+.prayer-focus-timebox>span{font-size:10px;letter-spacing:1px;text-transform:uppercase;color:#c6d3db}
+.prayer-focus-timebox .prayer-focus-time{margin:0;font-size:clamp(25px,7vw,37px)}
+.prayer-focus-limit{border-left:1px solid #ffffff30;padding-left:12px}
+.prayer-focus-countdown{margin:9px 0 0 79px;font-size:12px;font-weight:650;letter-spacing:.3px;color:#d5dfe5;font-variant-numeric:tabular-nums}
+@media(max-width:370px){.prayer-focus-times,.prayer-focus-countdown{margin-left:60px}.prayer-focus-times{gap:8px}.prayer-focus-timebox .prayer-focus-time{font-size:25px}.prayer-focus-countdown{font-size:11px}}
 </style>
 </head>
 
@@ -246,8 +251,11 @@ footer{color:#a49a88;letter-spacing:1px;font-size:10px;text-transform:uppercase;
     <div class="prayer-focus-layout">
       <div class="prayer-focus-schedule">
         <div class="prayer-focus-main"><div class="prayer-focus-symbol" id="prayerFocusHebrew">ערבית</div><div class="prayer-focus-copy"><h2 class="prayer-focus-name" id="prayerFocusName" style="color:#fff;margin:0 0 4px">Arvit</h2><div class="prayer-focus-detail" id="prayerFocusDetail">Heure de la prochaine prière.</div></div></div>
-        <div class="prayer-focus-time" id="prayerFocusTime">--:--</div>
-        <div class="prayer-focus-countdown" id="prayerFocusCountdown">Temps restant : --:--:--</div>
+        <div class="prayer-focus-times">
+          <div class="prayer-focus-timebox"><span>Début</span><strong class="prayer-focus-time" id="prayerFocusTime">--:--</strong></div>
+          <div class="prayer-focus-timebox prayer-focus-limit"><span>Heure limite</span><strong class="prayer-focus-time" id="prayerFocusLimitTime">--:--</strong></div>
+        </div>
+        <div class="prayer-focus-countdown" id="prayerFocusCountdown">Temps avant le début : --:--:--</div>
       </div>
       <div class="prayer-focus-validate"><span>PRIÈRE<br>ACCOMPLIE ?</span><button class="prayer-focus-action" id="prayerFocusButton" type="button" onclick="validateCurrentPrayer()" aria-label="Valider la prière">✓</button></div>
     </div>
@@ -540,9 +548,9 @@ function formatTime(value){
 let prayerCountdownInterval=null;
 let prayerScheduleTimes=null;
 const prayerOrder=[
-  {id:"shacharit",he:"שחרית",name:"Cha'harit",key:"alotHaShachar",detail:"Début possible de Cha'harit · à partir de l’aube"},
-  {id:"mincha",he:"מנחה",name:"Min'ha",key:"minchaGedola",detail:"Début de Min'ha guedola"},
-  {id:"arvit",he:"ערבית",name:"Arvit",key:"tzeit7083deg",detail:"Arvit · à la sortie des étoiles"}
+  {id:"shacharit",he:"שחרית",name:"Cha'harit",key:"alotHaShachar",limitKey:"sofZmanTfilla",detail:"À partir de l’aube · limite selon le Gra"},
+  {id:"mincha",he:"מנחה",name:"Min'ha",key:"minchaGedola",limitKey:"sunset",detail:"À partir de Min'ha guedola · limite à la Chkiya"},
+  {id:"arvit",he:"ערבית",name:"Arvit",key:"tzeit7083deg",limitKey:"chatzot",detail:"À partir de la sortie des étoiles · limite à 'Hatsot Layla"}
 ];
 function prayerStorageKey(){
   const d=new Date();
@@ -560,8 +568,10 @@ function getPrayerRecommendation(){
   const next=prayerOrder.find(p=>!completed.includes(p.id));
   if(!next)return {prayer:null,status:"Journée terminée",detail:"Les trois prières du jour sont validées.",next:true};
   const value=prayerScheduleTimes[next.key];
-  const time=value?formatTime(value):"Horaire indisponible";
-  return {prayer:next,status:completed.length?"Prochaine prière":"À effectuer",detail:next.detail,time,rawTime:value};
+  const limitValue=prayerScheduleTimes[next.limitKey];
+  const time=value?formatTime(value):"—";
+  const limitTime=limitValue?formatTime(limitValue):"—";
+  return {prayer:next,status:completed.length?"Prochaine prière":"À effectuer",detail:next.detail,time,limitTime,rawTime:value};
 }
 function renderPrayerFocus(){
   const heb=document.getElementById("prayerFocusHebrew");
@@ -569,6 +579,7 @@ function renderPrayerFocus(){
   const detail=document.getElementById("prayerFocusDetail");
   const state=document.getElementById("prayerFocusState");
   const time=document.getElementById("prayerFocusTime");
+  const limitTime=document.getElementById("prayerFocusLimitTime");
   const button=document.getElementById("prayerFocusButton");
   const foot=document.getElementById("prayerFocusFoot");
   if(!heb||!name||!detail||!state||!button||!time)return;
@@ -578,7 +589,8 @@ function renderPrayerFocus(){
   if(!recommendation.prayer){
     heb.textContent="✓";
     name.textContent="Bravo !";
-    time.textContent="Demain";
+    time.textContent="—";
+    if(limitTime)limitTime.textContent="—";
     button.textContent="✓";
     button.disabled=true;
     button.setAttribute("aria-label","Toutes les prières du jour sont validées");
@@ -586,7 +598,8 @@ function renderPrayerFocus(){
   }else{
     heb.textContent=recommendation.prayer.he;
     name.textContent=recommendation.prayer.name;
-    time.textContent=recommendation.time||"--:--";
+    time.textContent=recommendation.time||"—";
+    if(limitTime)limitTime.textContent=recommendation.limitTime||"—";
     button.disabled=false;
     button.textContent="✓";
     button.setAttribute("aria-label","Valider "+recommendation.prayer.name);
