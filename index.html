@@ -183,6 +183,21 @@ main{max-width:680px;margin:0 auto;padding:0 18px}
 footer{color:#a49a88;letter-spacing:1px;font-size:10px;text-transform:uppercase;padding:24px}
 @media(min-width:600px){main{padding:0 22px}.date-banner{padding:52px 30px 29px}}
 
+
+.prayer-deadlines{margin:-7px 0 20px;padding:15px 13px 14px;border:1px solid #344b5e;border-radius:21px;background:radial-gradient(ellipse at 100% 0%,#40566a 0%,transparent 55%),linear-gradient(145deg,#102438,#203b52);box-shadow:0 12px 25px #14283d1c;color:#fff}
+.prayer-deadlines-title{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 3px 12px}
+.prayer-deadlines-title strong{font-family:"Times New Roman",serif;font-size:19px;font-weight:600}
+.prayer-deadlines-title span{font-size:10px;color:#dfc99e;letter-spacing:1px;text-transform:uppercase}
+.prayer-deadline-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.prayer-deadline{min-width:0;padding:11px 6px 10px;text-align:center;border:1px solid #ffffff20;border-radius:14px;background:#ffffff0d}
+.prayer-deadline-he{font-family:"Times New Roman",serif;font-size:19px;color:#e6cf9e;line-height:1.2}
+.prayer-deadline-name{font-size:11px;font-weight:700;margin:5px 0 7px;color:#f5f2eb}
+.prayer-deadline-count{font-size:15px;font-weight:800;letter-spacing:-.3px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.prayer-deadline-label{font-size:9px;color:#c6d0d7;margin-top:5px;line-height:1.3}
+.prayer-deadline.expired .prayer-deadline-count{font-size:11px;color:#e6cf9e;white-space:normal}
+.prayer-deadline-foot{font-size:10px;color:#c6d0d7;text-align:center;margin:10px 0 0}
+@media(max-width:370px){.prayer-deadline-grid{gap:5px}.prayer-deadline{padding:10px 3px}.prayer-deadline-count{font-size:13px}.prayer-deadline-name{font-size:10px}}
+
 </style>
 </head>
 
@@ -200,6 +215,15 @@ footer{color:#a49a88;letter-spacing:1px;font-size:10px;text-transform:uppercase;
     <p id="dateFrench" class="date-french">Chargement de la date…</p>
     <p id="dateHebrew" class="date-hebrew" dir="rtl">טוען תאריך עברי…</p>
   </div>
+  <section class="prayer-deadlines" aria-label="Temps restant pour les prières">
+    <div class="prayer-deadlines-title"><strong> זמני התפילה · Temps pour prier</strong><span>Horaires du jour</span></div>
+    <div class="prayer-deadline-grid">
+      <div class="prayer-deadline" id="deadlineShacharit"><div class="prayer-deadline-he">שחרית</div><div class="prayer-deadline-name">Cha'harit</div><div class="prayer-deadline-count" id="countShacharit">--:--:--</div><div class="prayer-deadline-label" id="labelShacharit">Fin selon le Gra</div></div>
+      <div class="prayer-deadline" id="deadlineMincha"><div class="prayer-deadline-he">מנחה</div><div class="prayer-deadline-name">Min'ha</div><div class="prayer-deadline-count" id="countMincha">--:--:--</div><div class="prayer-deadline-label" id="labelMincha">Jusqu'à la Chkiya</div></div>
+      <div class="prayer-deadline" id="deadlineArvit"><div class="prayer-deadline-he">ערבית</div><div class="prayer-deadline-name">Arvit</div><div class="prayer-deadline-count" id="countArvit">--:--:--</div><div class="prayer-deadline-label" id="labelArvit">Jusqu'à 'Hatsot Layla</div></div>
+    </div>
+    <p class="prayer-deadline-foot">Décompte actualisé chaque seconde · selon les horaires de ta position</p>
+  </section>
   <details class="home-panel prayer-panel" id="prayerPanel">
     <summary class="home-panel-summary"><span class="panel-icon">✡</span><span class="panel-copy"><strong>Prières</strong><small>Cha'harit · Min'ha · Arvit</small></span><span class="panel-chevron">⌄</span></summary>
     <div class="home-panel-body">
@@ -474,6 +498,48 @@ function formatTime(value){
   });
 }
 
+let prayerCountdownInterval=null;
+let prayerCountdownTargets=[];
+function formatCountdown(ms){
+  const total=Math.max(0,Math.floor(ms/1000));
+  const hours=Math.floor(total/3600);
+  const minutes=Math.floor((total%3600)/60);
+  const seconds=total%60;
+  return [hours,minutes,seconds].map(value=>String(value).padStart(2,"0")).join(":");
+}
+function updatePrayerCountdowns(times){
+  prayerCountdownTargets=[
+    {id:"Shacharit",value:times.sofZmanTfilla,deadline:"Fin selon le Gra"},
+    {id:"Mincha",value:times.sunset,deadline:"Jusqu'à la Chkiya"},
+    {id:"Arvit",value:times.chatzot,deadline:"Jusqu'à 'Hatsot Layla"}
+  ];
+  if(prayerCountdownInterval)clearInterval(prayerCountdownInterval);
+  renderPrayerCountdowns();
+  prayerCountdownInterval=setInterval(renderPrayerCountdowns,1000);
+}
+function renderPrayerCountdowns(){
+  const now=Date.now();
+  prayerCountdownTargets.forEach(item=>{
+    const count=document.getElementById("count"+item.id);
+    const label=document.getElementById("label"+item.id);
+    const card=document.getElementById("deadline"+item.id);
+    if(!count||!label||!card)return;
+    const end=item.value?new Date(item.value).getTime():NaN;
+    card.classList.remove("expired");
+    if(!Number.isFinite(end)){
+      count.textContent="Indisponible";
+      label.textContent="Horaire non chargé";
+    }else if(end<=now){
+      count.textContent="Horaire dépassé";
+      label.textContent="Échéance : "+formatTime(item.value);
+      card.classList.add("expired");
+    }else{
+      count.textContent=formatCountdown(end-now);
+      label.textContent=item.deadline+" · "+formatTime(item.value);
+    }
+  });
+}
+
 function displayTimes(times){
   const groups=[
     {title:"☀️  Le matin",items:[
@@ -556,6 +622,7 @@ async function loadLocation(){
       const shabbatLocation=document.getElementById("shabbatLocation");
       if(shabbatLocation)shabbatLocation.textContent="Position détectée · Horaires calculés pour ta ville";
       displayTimes(data.times);
+      updatePrayerCountdowns(data.times);
       loadTodayDate(data.times.sunset);
       loadShabbat(lat,lon);
 
