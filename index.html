@@ -249,6 +249,24 @@ footer{color:#a49a88;letter-spacing:1px;font-size:10px;text-transform:uppercase;
 .home-shortcuts-grid .prayer-nav button{background:#e8dfd0;border-color:#ded1bb}
 .home-shortcuts-grid .prayer-nav button small{color:#766d60}
 @media(max-width:350px){.home-shortcuts-grid{gap:8px}.home-shortcuts-grid .shortcut-summary,.home-shortcuts-grid .hours-home-button{padding:12px 10px}.home-shortcuts-grid .panel-copy strong{font-size:17px}}
+
+/* Espace d'accueil des Téhilim */
+.tehilim-menu{display:grid;gap:12px;margin:8px 0 20px}
+.tehilim-menu-card{width:100%;display:flex;align-items:center;gap:14px;padding:17px 15px;background:#f1ebdf;border:1px solid #e6dac5;border-radius:19px;text-align:left;color:var(--ink);box-shadow:0 5px 15px #172d4308;min-height:91px}
+.tehilim-menu-card>span:nth-child(2){display:grid;gap:5px;flex:1}
+.tehilim-menu-card strong{font-family:"Times New Roman",serif;font-size:19px}
+.tehilim-menu-card small{font-size:12px;line-height:1.4;color:#766d60}
+.tehilim-menu-card>b{font-size:25px;color:var(--gold);font-weight:400}
+.tehilim-menu-icon{width:48px;height:48px;display:flex;align-items:center;justify-content:center;flex:0 0 48px;border-radius:15px;background:#e6dcc9;color:#967744;font-size:25px}
+.tehilim-chapter-list{display:grid;gap:7px}
+.tehilim-chapter-row{width:100%;display:flex;align-items:center;gap:12px;padding:12px 13px;border:1px solid #e9e2d5;border-radius:12px;background:#fffefa;color:var(--ink);text-align:left}
+.tehilim-chapter-row span{font-family:"Times New Roman",serif;direction:rtl;color:var(--gold);font-size:18px;min-width:55px}
+.tehilim-chapter-row strong{flex:1;font-size:14px}
+.tehilim-chapter-row b{font-size:20px;color:var(--gold);font-weight:400}
+.tehilim-reader-actions{display:flex;gap:7px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:15px}
+.tehilim-reader-actions button{border:1px solid var(--line);border-radius:10px;padding:9px 10px;background:#f8f6f1;color:var(--ink);font-weight:650}
+.tehilim-reader-actions button:disabled{opacity:.35}
+.tehilim-reader-actions button:nth-child(2){background:#f1ebdf;border-color:#e6dac5}
 </style>
 </head>
 
@@ -332,9 +350,9 @@ footer{color:#a49a88;letter-spacing:1px;font-size:10px;text-transform:uppercase;
 </section>
 
 <section id="tehilimPage" class="hidden">
-  <button class="back-button" onclick="showPage('home')">‹ Retour à l’accueil</button>
-  <div class="page-title"><p class="eyebrow">תהילים</p><h2>Téhilim</h2><p class="note">Choisis un chapitre parmi les 150 Psaumes.</p></div>
-  <div class="card" id="tehilimContent"><p class="status">Chargement des Téhilim…</p></div>
+  <button class="back-button" id="tehilimBack" onclick="showTehilimHome()">‹ Retour aux Téhilim</button>
+  <div class="page-title" id="tehilimPageHeading"><p class="eyebrow">תהילים</p><h2>Les Téhilim</h2><p class="note">Un espace dédié à la lecture des Psaumes.</p></div>
+  <div id="tehilimContent"></div>
 </section>
 
 </main>
@@ -530,24 +548,69 @@ async function loadPrayerSection(details){
   }
 }
 
+let tehilimView="home";
+let activePsalmNumber=1;
+function getHebrewMonthDay(){
+  try{
+    const parts=new Intl.DateTimeFormat("en-u-ca-hebrew",{day:"numeric"}).formatToParts(new Date());
+    return Math.max(1,Math.min(30,parseInt(parts.find(p=>p.type==="day").value,10)||1));
+  }catch(e){return new Date().getDate();}
+}
+function getTehilimFavorites(){
+  try{return JSON.parse(localStorage.getItem("monSiddourTehilimFavorites")||"[]").map(Number).filter(n=>n>=1&&n<=150);}catch(e){return [];}
+}
+function saveTehilimFavorites(list){try{localStorage.setItem("monSiddourTehilimFavorites",JSON.stringify(list));}catch(e){}}
+function showTehilimHome(){tehilimView="home";renderTehilim();}
+function openTehilimView(view){tehilimView=view;renderTehilim();}
+function openPsalm(number){
+  activePsalmNumber=Number(number)||1;
+  tehilimView="reader";
+  renderTehilim();
+}
 async function renderTehilim(){
-  const box = document.getElementById("tehilimContent");
+  const box=document.getElementById("tehilimContent");
+  const heading=document.getElementById("tehilimPageHeading");
+  const back=document.getElementById("tehilimBack");
   if(!box)return;
-  box.innerHTML = '<h2>תהילים</h2><label for="psalmNumber" class="note">בחר פרק</label><select id="psalmNumber" style="width:100%;padding:12px;margin:10px 0;border-radius:8px;font-size:17px;direction:rtl">' +
-    Array.from({length:150},(_,i)=>'<option value="'+(i+1)+'">פרק '+(i+1)+'</option>').join("") +
-    '</select><div id="psalmText" class="prayer-text">בחר פרק להצגה</div><p class="note">הפרקים נטענים לפי בחירה מספריא.</p>';
-  const select = document.getElementById("psalmNumber");
-  const target = document.getElementById("psalmText");
-  async function loadPsalm(){
-    target.textContent = "טוען…";
-    try{
-      target.textContent = await fetchSefariaText("Psalms " + select.value);
-    }catch(error){
-      target.textContent = "לא ניתן לטעון את הפרק כרגע.";
-    }
+  if(tehilimView==="home"){
+    heading.innerHTML='<p class="eyebrow">תהילים</p><h2>Les Téhilim</h2><p class="note">Choisis ton mode de lecture.</p>';
+    back.textContent="‹ Retour à l’accueil";
+    back.onclick=()=>showPage("home");
+    box.innerHTML='<div class="tehilim-menu">'+
+      '<button class="tehilim-menu-card" onclick="openTehilimView(\'daily\')"><span class="tehilim-menu-icon">☀</span><span><strong>Téhilim du jour</strong><small>La lecture selon le jour du mois hébraïque</small></span><b>›</b></button>'+
+      '<button class="tehilim-menu-card" onclick="openTehilimView(\'all\')"><span class="tehilim-menu-icon">📖</span><span><strong>Liste complète des Téhilim</strong><small>Parcourir les 150 chapitres</small></span><b>›</b></button>'+
+      '<button class="tehilim-menu-card" onclick="openTehilimView(\'favorites\')"><span class="tehilim-menu-icon">♡</span><span><strong>Mes Téhilim favoris</strong><small>Retrouver tes chapitres enregistrés</small></span><b>›</b></button>'+
+      '</div>';
+    return;
   }
-  select.addEventListener("change", loadPsalm);
-  await loadPsalm();
+  back.textContent="‹ Retour aux Téhilim";
+  back.onclick=showTehilimHome;
+  if(tehilimView==="reader"){
+    heading.innerHTML='<p class="eyebrow">תהילים · פרק '+activePsalmNumber+'</p><h2>Tehilim '+activePsalmNumber+'</h2><p class="note">Lecture du chapitre</p>';
+    const fav=getTehilimFavorites().includes(activePsalmNumber);
+    box.innerHTML='<div class="card"><div class="tehilim-reader-actions"><button onclick="openPsalm('+Math.max(1,activePsalmNumber-1)+')" '+(activePsalmNumber===1?'disabled':'')+'>‹ Précédent</button><button onclick="toggleTehilimFavorite('+activePsalmNumber+')" id="tehilimFavoriteButton">'+(fav?'♥ Retirer des favoris':'♡ Ajouter aux favoris')+'</button><button onclick="openPsalm('+Math.min(150,activePsalmNumber+1)+')" '+(activePsalmNumber===150?'disabled':'')+'>Suivant ›</button></div><div id="psalmText" class="prayer-text">טעינה…</div></div>';
+    try{document.getElementById("psalmText").textContent=await fetchSefariaText("Psalms "+activePsalmNumber);}catch(e){document.getElementById("psalmText").textContent="Impossible de charger ce chapitre pour le moment.";}
+    return;
+  }
+  if(tehilimView==="daily"){
+    const day=getHebrewMonthDay();
+    const start=Math.floor((day-1)*150/30)+1;
+    const end=Math.floor(day*150/30);
+    heading.innerHTML='<p class="eyebrow">סדר תהילים</p><h2>Téhilim du jour</h2><p class="note">Jour '+day+' du mois hébraïque · Chapitres '+start+' à '+end+'</p>';
+    box.innerHTML='<div class="card"><p class="note">Lecture quotidienne répartie sur un cycle de 30 jours, selon le jour du mois hébraïque.</p><div class="tehilim-chapter-list">'+Array.from({length:end-start+1},(_,i)=>'<button class="tehilim-chapter-row" onclick="openPsalm('+(start+i)+')"><span>פרק '+(start+i)+'</span><strong>Chapitre '+(start+i)+'</strong><b>›</b></button>').join("")+'</div></div>';
+    return;
+  }
+  const numbers=tehilimView==="favorites"?getTehilimFavorites():Array.from({length:150},(_,i)=>i+1);
+  heading.innerHTML='<p class="eyebrow">תהילים</p><h2>'+(tehilimView==="favorites"?'Mes Téhilim favoris':'Les 150 Téhilim')+'</h2><p class="note">'+(tehilimView==="favorites"?'Tes chapitres enregistrés.':'Choisis un chapitre pour commencer la lecture.')+'</p>';
+  if(!numbers.length){box.innerHTML='<div class="card"><p class="note">Tu n’as pas encore de favoris. Pendant la lecture d’un chapitre, appuie sur « Ajouter aux favoris » pour le retrouver ici.</p></div>';return;}
+  box.innerHTML='<div class="card"><div class="tehilim-chapter-list">'+numbers.map(n=>'<button class="tehilim-chapter-row" onclick="openPsalm('+n+')"><span>פרק '+n+'</span><strong>Chapitre '+n+'</strong><b>›</b></button>').join("")+'</div></div>';
+}
+function toggleTehilimFavorite(number){
+  let list=getTehilimFavorites();
+  list=list.includes(number)?list.filter(n=>n!==number):[...list,number].sort((a,b)=>a-b);
+  saveTehilimFavorites(list);
+  const button=document.getElementById("tehilimFavoriteButton");
+  if(button)button.textContent=list.includes(number)?"♥ Retirer des favoris":"♡ Ajouter aux favoris";
 }
 
 function formatTime(value){
