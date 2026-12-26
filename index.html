@@ -562,6 +562,28 @@ function cleanPrayerMarkup(value){
   return source;
 }
 
+function filterPrayerAnnotations(value,ref){
+  let lines=String(value||"").split(/\\n+/).map(line=>line.trim()).filter(Boolean);
+  const instructionPatterns=[
+    /^כשיעור משנתו יאמר/,
+    /^יעשה צרכיו תחלה/,
+    /^אחר שנטל ידיו/,
+    /^אם הטיל מים/,
+    /^יסמוך ברכה זו/,
+    /^ובכל פעם שעושה צרכיו/,
+    /^בתשעה באב/,
+    /^On waking up from sleep/i,
+    /^After washing hands/i,
+    /^Every time a person/i,
+    /^The Alo-hai Neshama blessing/i,
+    /^On Tisha.?B.?Av/i
+  ];
+  lines=lines.filter(line=>!instructionPatterns.some(pattern=>pattern.test(line)));
+  lines=lines.map(line=>line.replace(/^מוֹדֶה האשה אומרת:\\s*/,"").replace(/^מודה האשה אומרת:\\s*/,""));
+  if(ref.includes("Modeh Ani")) lines=lines.filter(line=>!/^סדר השכמת הבוקר/.test(line));
+  return lines.join("\\n\\n").trim();
+}
+
 function escapeHtml(value){
   return String(value).replace(/[&<>"']/g, char => ({
     "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
@@ -596,7 +618,8 @@ async function loadPrayerSection(details){
   target.textContent = "Chargement du texte hébreu…";
   try{
     const text = await fetchSefariaText(target.dataset.ref);
-    target.textContent = text || "Le texte n’est pas disponible pour cette rubrique.";
+    const prayerText = filterPrayerAnnotations(text,target.dataset.ref);
+    target.textContent = prayerText || "Le texte de cette prière n’est pas disponible.";
     target.dataset.loaded = "yes";
   }catch(error){
     target.textContent = "Le texte ne se charge pas. Détail : " + (error && error.message ? error.message : "connexion indisponible");
